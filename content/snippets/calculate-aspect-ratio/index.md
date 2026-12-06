@@ -7,7 +7,7 @@ date = 2025-02-25
 [extra]
 
 [taxonomies]
-tags = ["Snippet", "Javascript", "Calculator", "CodePen"]
+tags = ["Snippet", "JavaScript", "Calculator", "CodePen"]
 +++
 
 ## Why?

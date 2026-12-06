@@ -141,7 +141,7 @@ You can also supply `-M` or `--Ask-Model` to interactively choose a model (thoug
 
 ## Conversational Memory
 
-Nice! Now when I was generating haikus I hard-sold amneisa as a feature for conversational freshness. What if we wanted to remember conversations across commands? Maybe with something more complicated... Something that can't be done "zero-shot"?
+Nice! Now when I was generating haikus I hard-sold amnesia as a feature for conversational freshness. What if we wanted to remember conversations across commands? Maybe with something more complicated... Something that can't be done "zero-shot"?
 
 Well thankfully Mods has some handy parameters that allow resuming and managing conversations:
 
@@ -186,7 +186,7 @@ But one thing remains that sucks like a parasite at my remaining time and brain 
 
 **The exam login requests themselves.**
 
-The problem is that login reqeuests aren't consistent. Requests come in all shapes and sizes. Some come with multiple updates across a chain of emails. Some come in concise bullet points. Some say "next Wednesday". Others say "19/05/2024".
+The problem is that login requests aren't consistent. Requests come in all shapes and sizes. Some come with multiple updates across a chain of emails. Some come in concise bullet points. Some say "next Wednesday". Others say "19/05/2024".
 
 What an excellent opportunity for AI – and for Mods!
 

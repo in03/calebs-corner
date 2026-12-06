@@ -5,7 +5,7 @@ date = 2024-12-11
 draft = true
 
 [taxonomies]
-tags = ["software", "Roadmap"]
+tags = ["Software", "Roadmap"]
 +++
 
 # What is a Trailblazer?

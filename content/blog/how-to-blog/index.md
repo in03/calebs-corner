@@ -19,7 +19,7 @@ I changed my theme recently. I actually changed my whole website. I was wrestlin
 In porting my old posts, I realised they were **Very Poor Quality**.
 
 I was a bit disappointed to find out how much even I didn't want to read these posts 6 months later.
-Clearly I needed to work on this if I was going to ramp it up again. So, like many of modern first-world problems, I took it to ChatGPT with a kind of hopeful curiousity it would give me a magic solution:
+Clearly I needed to work on this if I was going to ramp it up again. So, like many of modern first-world problems, I took it to ChatGPT with a kind of hopeful curiosity it would give me a magic solution:
 
 > "I've tried to get into blogging, but whenever I start, the blog post gets way too big, the meaning gets mushy and even I wouldn't want to read it. I've got three or four so far and they're all enormous and **really boring**.
 >

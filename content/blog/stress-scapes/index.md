@@ -116,7 +116,7 @@ For a long time, this album was just a pipe-dream. Thanks to key innovations and
     Many of the sound effects are completely syntheised from AI text prompts. You can thank [ElevenLabs](https://elevenlabs.io/)'s cutting edge generative AI audio for the sound effects and realistic office-worker chatter. While high-quality and realistic by design, adding the suffix "but just a bit off..." tweaks each sound effect to incorporate some uncanny strangeness that leaves you feeling a little bit unsafe.
 
 - **Well-Disguised Shepard Tones**  
-    A key feature throughout the album. Shepard tones bring tension that never resolves. The sonic equivalent of stairs the never stop climbing, hidden shepard tones create the sensation of endless escalation.
+    A key feature throughout the album. Shepard tones bring tension that never resolves. The sonic equivalent of stairs that never stop climbing, hidden Shepard tones create the sensation of endless escalation.
 
 - **Hyper-Precise Binaural Audio**  
     This puts the stress where it belongs — right behind you. Binaural recordings and simulations position sounds with unsettling realism. You'll need headphones to experience it properly.

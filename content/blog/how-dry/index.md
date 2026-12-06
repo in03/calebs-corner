@@ -24,7 +24,7 @@ We’ve all done this.
 It feels great to make magic, but magic gets messy when you need to fix it.
 If you’re like me, you’ll claim you’re not doing it for the magic by hiding behind the intelligent cause of staying DRY.
 
-For the unfamiliar, DRY stands for Don’t Repeat Yourself. It's a software development principle designed to reduce redudancy and maintainability issues.
+For the unfamiliar, DRY stands for Don’t Repeat Yourself. It's a software development principle designed to reduce redundancy and maintainability issues.
 
 In a nutshell:
 
@@ -225,7 +225,7 @@ To be honest, it probably isn't too long.
   VS Code has a "Go forward" and "Go back" functionality for the cursor. If the Peek window isn't enough and you just need more visual context, or hindsight is 20/20 and you need to go back somewhere that wasn't a linked function definition/reference, you can navigate to where your cursor was last and back again.
 
 - Are you using ["Rename Symbol"](https://code.visualstudio.com/docs/editor/editingevolved#_rename-symbol)?
-  This one's a stretch, but if you find the possibility of similar names causing rename conflict has you wanting to split your file, consider using Rename Symbol. If you need to change the name of a function or variable *everywhere* you might not want to change every instance of the word too. Say you have a function named, "file", but you realise a little late that `file` is actually a built-in variable in your language that shouldn't be overriden. If you run "find and replace", every instance of that word will change, including instances of that built-in variable and any time you used the word "file" in inline comments or as part of a name in any other variables, function calls or methods, etc. Using Rename Symbol ensures you don't mess with that other stuff.
+  This one's a stretch, but if you find the possibility of similar names causing rename conflict has you wanting to split your file, consider using Rename Symbol. If you need to change the name of a function or variable *everywhere* you might not want to change every instance of the word too. Say you have a function named, "file", but you realise a little late that `file` is actually a built-in variable in your language that shouldn't be overridden. If you run "find and replace", every instance of that word will change, including instances of that built-in variable and any time you used the word "file" in inline comments or as part of a name in any other variables, function calls or methods, etc. Using Rename Symbol ensures you don't mess with that other stuff.
 
 Learning how to navigate in your IDE efficiently will help prevent you from segregating your code out of navigation frustration. When you think you've maxed out your ability to grasp navigation tools, if it feels like there's too much going on in a file, then consider moving stuff.
 
@@ -263,7 +263,7 @@ When you insert a snippet in VSCode, you can tab through the required variables 
 
 Other IDEs have similar implementations.
 
-if you find youself needing snippets across IDEs, code editors in browsers or quickly in a terminal, consider using [RayCast](https://www.raycast.com) if you're on a Mac – for a bunch of reasons, snippets being one. Raycast allows snippet injection globally, anywhere you can type. It also includes support for dynamic placeholders (variables).
+if you find yourself needing snippets across IDEs, code editors in browsers or quickly in a terminal, consider using [RayCast](https://www.raycast.com) if you're on a Mac – for a bunch of reasons, snippets being one. Raycast allows snippet injection globally, anywhere you can type. It also includes support for dynamic placeholders (variables).
 It goes beyond code. It's handy for templating emails, Zendesk tickets, whatever you can think of.
 
 I've also used [Espanso](https://espanso.org/install/), [KeyboardMaestro](https://www.keyboardmaestro.com/main/), and [AutoHotkey](https://www.autohotkey.com) on Windows.
@@ -346,7 +346,7 @@ Environments can be the difference between a project building successfully or no
 
 ### Frameworks, Libraries and other Dependencies
 
-This one takes good judgement. Both of the follwing statements are true:
+This one takes good judgement. Both of the following statements are true:
 
 - The **best** kind of abstractions to work with are ones you didn't write
 - The **worst** kind of abstractions to work with are ones you didn't write
@@ -357,7 +357,7 @@ Nothing lasts forever, but good dependencies should outlast your own projects.
 When choosing dependencies, check:
 
 - It doesn't do too much.
-  - Depedencies that do too much become a greater risk to your code if they become unmaintained.
+  - Dependencies that do too much become a greater risk to your code if they become unmaintained.
   - Poor scoping may also be indicative of poor planning and more difficult maintenance.
 
 - Maintainer engagement.

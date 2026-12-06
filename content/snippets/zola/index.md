@@ -13,7 +13,7 @@ Direct all your credit and attention here 🫱 [Vanja Ćosić](https://vanjacosi
 featured = true
 
 [taxonomies]
-tags = ["Snippet", "CI/CD", "zola", "GitHub"]
+tags = ["Snippet", "CI/CD", "Zola", "GitHub"]
 +++
 
 ## Context

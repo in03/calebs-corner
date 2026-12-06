@@ -69,7 +69,7 @@ Check out this [GeeksForGeeks article](https://www.geeksforgeeks.org/tcp-ip-pack
 ## Multicast??
 While multicast is usually out of TCP territory, TLP leans heavily on the Application Layer and implements multicast.
 If unicast, tasks are assigned to an individual. If multicast, the tasks are unassigned and all who are scoped receive the task.
-Packet acknowledgement then becomes a race-condition. An exciting little competion in an otherwise very cooperative standard.
+Packet acknowledgement then becomes a race-condition. An exciting little competition in an otherwise very cooperative standard.
 
 ---
 
