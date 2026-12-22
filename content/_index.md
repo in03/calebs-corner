@@ -25,6 +25,4 @@ Feel free to poke around 👉
 
 ### Wanna Connect?
 - Github: [@in03](https://github.com/in03)
-- Discord: [@in03](https://discord.gg/in03#2202)
 - Twitter: [@caleb_trevatt](https://x.com/caleb_trevatt)
-- Instagram: [@caleb_trevatt](https://instagram.com/caleb_trevatt)
