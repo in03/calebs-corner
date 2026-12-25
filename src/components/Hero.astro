@@ -28,7 +28,7 @@ const titles = [
   .hi { font: 700 22px var(--display); color: var(--accent-ink); margin: 0; position: relative; transition: transform 0.75s cubic-bezier(0.2, 0.9, 0.2, 1); }
   .intro .hi { transform: translateY(var(--down)) scale(var(--big)); color: var(--ink); animation: hello 0.7s 0.55s both; }
   .intro .hold { display: none; }
-  .intro .art.up { animation: tumble 1.5s cubic-bezier(0.12, 0.75, 0.25, 1); }
+  .intro img.up { animation: tumble 1.5s cubic-bezier(0.12, 0.75, 0.25, 1); }
   @keyframes hello { from { opacity: 0; } }
   @keyframes tumble { from { transform: translate(-75%, -45%) scale(0.04) rotate(-200deg); } }
   h1 { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; position: relative; width: 100%; font-size: var(--h); font-weight: 750; line-height: 0.95; letter-spacing: -0.045em; margin: 4px 0 20px; }
@@ -82,8 +82,8 @@ const titles = [
   };
 
   let gl: Scene | null = null, pic: HTMLImageElement | null = null; // drawn live, or a picture of it
-  let was = 0, will = 0, born = 0; // shapes it's turning between, and when it first showed up
-  let yaw = REST, start = 0, goal = 0, whip = 0, orbit = 0, tilt = 0, swapped = true, next = performance.now() + (plain ? 1600 : HOLD);
+  let was = 0, will = 0; // shapes it's turning between
+  let yaw = REST, start = 0, goal = 0, whip = 0, orbit = 1, tilt = 0, swapped = true, next = performance.now() + (plain ? 2600 : HOLD);
   const bright = matchMedia('(prefers-color-scheme: light)'), light = () => +((document.documentElement.dataset.theme ?? (bright.matches ? 'light' : 'dark')) === 'light');
   const photo = () => `/media/stills/rock-${plain ? 0 : at + 1}-${light() ? 'light' : 'dark'}.webp`;
   // the picture's version of a spin: whirls away as one thing and comes back as another
@@ -102,10 +102,20 @@ const titles = [
     was = plain ? 0 : at + 1; will = plain ? 1 : ((at + 1) % titles.length) + 1; start = yaw; whip = performance.now(); swapped = false;
     goal = (Math.floor((yaw - REST) / (Math.PI * 2)) + 2) * Math.PI * 2 + REST; // at least one full spin, then face the front
   };
-  scene(hero, canvas, frag, ['A', 'B', 'M', 'Y', 'P', 'O', 'L'], 320000, (live) => {
-    gl = live;
-    live.loop((ms, gap) => {
-      if (!born) { born = ms; if (plain) next = performance.now() + 2300; }
+  const relight = () => { if (pic && !pic.hidden) pic.src = photo(); };
+  new MutationObserver(relight).observe(document.documentElement, { attributeFilter: ['data-theme'] }); bright.addEventListener('change', relight);
+  scene({
+    watch: hero, canvas, frag, names: ['A', 'B', 'M', 'Y', 'P', 'O', 'L'], maxPixels: 320000, sample: [2, 2, 0, REST, 0.2, 1, 0],
+    flat: () => {
+      gl = null; if (whip) { whip = 0; if (!swapped) swap(); next = performance.now() + HOLD; }
+      pic = picture(canvas, photo()); pic.decode().catch(() => {}).then(() => pic!.classList.add('up'));
+    },
+    live: (live) => live.loop((ms, gap) => {
+      if (!gl) { // take over from the picture, once it's sitting still. It starts out in exactly the same pose
+        if (pic!.getAnimations().length || !pic!.classList.contains('up')) return;
+        gl = live; yaw = REST; orbit = 1; tilt = 0;
+        canvas.classList.add('up'); canvas.hidden = false; pic!.hidden = true;
+      }
       const t = whip ? (ms - whip) / WHIP : 0;
       if (whip) {
         // sets off from the slow drift and settles back into it at the same speed, so there's no bump at either end
@@ -113,19 +123,13 @@ const titles = [
         yaw = start + drift * u + (goal - start - drift) * (1 - Math.pow(1 - u, 3) * (1 + 3 * u));
         if (!swapped && t > 0.16) { swapped = true; swap(); }
         if (t >= 1) { whip = 0; yaw = goal; next = ms + HOLD; }
-      } else if (!paused) yaw += (gap / 1000) * (DRIFT + (plain ? 5 * Math.pow(Math.max(0, 1 - (ms - born) / 2000), 2) : 0));
+      } else if (!paused) yaw += (gap / 1000) * DRIFT;
       const swell = whip ? Math.pow(Math.sin(Math.min(t, 1) * Math.PI), 2) : 0; // up and back down, starting and ending at a standstill
       if (!paused || whip) orbit += (gap / 1000) * (0.5 + swell * 1.6);
       const m = whip ? ease((t - 0.08) / 0.4) : 0;
       tilt += (pointer - tilt) * 0.08;
       live.draw(whip ? was : plain ? 0 : at + 1, whip ? will : plain ? 0 : at + 1, m, yaw, 0.2 + tilt + swell * 0.35, orbit, light());
-      canvas.classList.add('up');
-    });
-  }, () => {
-    gl = null; if (whip) { whip = 0; if (!swapped) swap(); next = performance.now() + HOLD; }
-    pic = picture(canvas, photo()); pic.decode().catch(() => {}).then(() => pic!.classList.add('up'));
-    const relight = () => { pic!.src = photo(); };
-    new MutationObserver(relight).observe(document.documentElement, { attributeFilter: ['data-theme'] }); bright.addEventListener('change', relight);
+    }),
   });
   let pointer = 0;
   addEventListener('pointermove', (e) => { pointer = (e.clientY / innerHeight - 0.4) * 0.35; }, { passive: true });

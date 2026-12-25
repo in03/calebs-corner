@@ -25,34 +25,42 @@
 </style>
 <script>
   import frag from '../shaders/satellite.frag?raw';
-  import { scene, picture, still, clamp } from '../gl';
+  import { scene, picture, still, clamp, ease } from '../gl';
   const band = document.querySelector<HTMLElement>('.tune')!, sat = band.querySelector<HTMLButtonElement>('.sat')!;
   const canvas = sat.querySelector('canvas')!, quip = band.querySelector('.quip')!;
   const quips = ['That fixed it.', "Percussive maintenance. It's a real thing.", 'Do you know what those cost?', 'Now it only gets Triple J.', quip.textContent!];
   let hits = 0, kick = (_: number) => {};
   sat.addEventListener('click', () => { quip.textContent = quips[hits++ % quips.length]; kick(5); });
   band.addEventListener('change', () => kick(2.6)); // changing the filter gives it a nudge, like finding a station
-  scene(band, canvas, frag, ['T', 'Y'], 320000, (live) => {
-    sat.hidden = false;
-    let p = 0, yaw = 0.2, spin = 0;
-    const pose = (e: number, lift: number) => {
-      canvas.style.transform = `translate(${((e - 1) * 115).toFixed(1)}%,${lift.toFixed(1)}px) rotate(${((e - 1) * 24).toFixed(1)}deg)`;
-      band.style.setProperty('--p', e.toFixed(3));
-    };
-    kick = (n) => { spin = Math.min(7, spin + n); };
-    live.loop((ms, gap) => {
-      const vh = innerHeight, r = band.getBoundingClientRect();
-      p += (clamp((vh * 0.85 - r.top) / (vh * 0.4)) - p) * 0.13;
-      const e = 1 - Math.pow(1 - p, 3), off = (r.top + r.height / 2 - vh / 2) / vh;
-      spin *= Math.pow(0.35, gap / 1000);
-      yaw += (gap / 1000) * (0.32 + spin);
-      pose(e, clamp(off * 90, -55, 55));
-      if (p > 0.02) live.draw(ms / 1000, yaw + (1 - e) * 2);
-    });
-  }, () => {
-    const pic = picture(canvas, '/media/stills/satellite.webp');
-    band.style.removeProperty('--p'); band.classList.add('flat'); sat.hidden = false;
-    kick = (n) => { if (!still.matches) pic.animate([{ rotate: '0deg' }, { rotate: `${n * 5}deg` }, { rotate: `${n * -2.4}deg` }, { rotate: `${n}deg` }, { rotate: '0deg' }], { duration: 900, easing: 'ease-out' }); };
-    new IntersectionObserver(([e]) => { band.classList.toggle('in', still.matches || e.isIntersecting || e.boundingClientRect.top < 0); }, { rootMargin: '0px 0px -25%' }).observe(band);
+  const src = '/media/stills/satellite.webp', pic = picture(canvas, src);
+  scene({
+    watch: band, canvas, frag, names: ['T', 'Y'], maxPixels: 320000, sample: [0.5, 0.5],
+    flat: () => {
+      picture(canvas, src); band.style.removeProperty('--p'); band.classList.add('flat'); sat.hidden = false;
+      kick = (n) => { if (!still.matches) pic.animate([{ rotate: '0deg' }, { rotate: `${n * 5}deg` }, { rotate: `${n * -2.4}deg` }, { rotate: `${n}deg` }, { rotate: '0deg' }], { duration: 900, easing: 'ease-out' }); };
+    },
+    live: (live) => {
+      let p = 0, yaw = 0.5, spin = 0, born = 0;
+      const pose = (e: number, lift: number) => {
+        canvas.style.transform = `translate(${((e - 1) * 115).toFixed(1)}%,${lift.toFixed(1)}px) rotate(${((e - 1) * 24).toFixed(1)}deg)`;
+        band.style.setProperty('--p', e.toFixed(3));
+      };
+      live.loop((ms, gap) => {
+        const taking = !born;
+        if (taking) { // starts where the picture is, once that has stopped moving
+          if (pic.getAnimations().length) return;
+          born = ms; p = band.classList.contains('in') ? 1 : 0; kick = (n) => { spin = Math.min(7, spin + n); };
+        }
+        const vh = innerHeight, r = band.getBoundingClientRect(), k = ease((ms - born) / 1200);
+        p += (clamp((vh * 0.85 - r.top) / (vh * 0.4)) - p) * 0.13 * k;
+        const e = 1 - Math.pow(1 - p, 3), off = (r.top + r.height / 2 - vh / 2) / vh;
+        spin *= Math.pow(0.35, gap / 1000);
+        if (!taking) yaw += (gap / 1000) * (0.32 * k + spin);
+        pose(e, clamp(off * 90, -55, 55) * k);
+        if (taking || p > 0.02) live.draw(0.5 + (ms - born) / 1000, yaw + (1 - e) * 2);
+        if (taking) { band.classList.remove('flat'); canvas.hidden = false; pic.hidden = true; }
+      });
+    },
   });
+  new IntersectionObserver(([e]) => { band.classList.toggle('in', still.matches || e.isIntersecting || e.boundingClientRect.top < 0); }, { rootMargin: '0px 0px -25%' }).observe(band);
 </script>

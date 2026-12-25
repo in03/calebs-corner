@@ -23,7 +23,7 @@
 </style>
 <script>
   import frag from '../shaders/astronaut.frag?raw';
-  import { scene, picture, still, clamp } from '../gl';
+  import { scene, picture, still, clamp, ease } from '../gl';
   const band = document.querySelector<HTMLElement>('.band')!, crew = band.querySelector<HTMLButtonElement>('.crew')!;
   const canvas = crew.querySelector('canvas')!, quip = band.querySelector<HTMLElement>('.quip')!;
   const quips = ["(He's shy.)", '(Please stop poking the astronaut.)', "(Well now you've upset him.)", '(He has a family, you know.)', '(Ignore him. He came with the house.)'];
@@ -34,25 +34,32 @@
     hideUntil = performance.now() + 1100;
     if (band.classList.contains('flat')) { band.classList.remove('in'); setTimeout(() => band.classList.add('in'), 1100); }
   });
-  scene(band, canvas, frag, ['T', 'Y', 'W'], 420000, (live) => {
-    crew.hidden = false;
-    let p = 0;
-    // Mirrored, so the waving hand is the one that comes round the corner first
-    const pose = (e: number, lift: number) => {
-      canvas.style.transform = `translate(${((1 - e) * 130).toFixed(1)}%,${lift.toFixed(1)}px) rotate(${(-18 + (1 - e) * 30).toFixed(1)}deg) scaleX(-1)`;
-      band.style.setProperty('--p', e.toFixed(3));
-    };
-    addEventListener('pointermove', (e) => { mouse = e.clientX / innerWidth - 0.5; }, { passive: true });
-    live.loop((ms) => {
-      const vh = innerHeight, r = band.getBoundingClientRect();
-      p += ((ms < hideUntil ? 0 : clamp((vh * 0.82 - r.top) / (vh * 0.4))) - p) * 0.15;
-      const e = 1 - Math.pow(1 - p, 3), off = (r.top + r.height / 2 - vh / 2) / vh;
-      pose(e, clamp(off * 70, -45, 45));
-      if (p > 0.02) live.draw(ms / 1000, 0.1 + (1 - e) * 1.3 + off * 0.5 + mouse * 0.35, 1);
-    });
-  }, () => {
-    picture(canvas, '/media/stills/astronaut.webp');
-    band.style.removeProperty('--p'); band.classList.add('flat'); crew.hidden = false;
-    new IntersectionObserver(([e]) => { band.classList.toggle('in', still.matches || e.isIntersecting || e.boundingClientRect.top < 0); }, { rootMargin: '0px 0px -25%' }).observe(band);
+  addEventListener('pointermove', (e) => { mouse = e.clientX / innerWidth - 0.5; }, { passive: true });
+  const src = '/media/stills/astronaut.webp', pic = picture(canvas, src);
+  scene({
+    watch: band, canvas, frag, names: ['T', 'Y', 'W'], maxPixels: 420000, sample: [2, 0.1, 1],
+    flat: () => { picture(canvas, src); band.style.removeProperty('--p'); band.classList.add('flat'); crew.hidden = false; },
+    live: (live) => {
+      let p = 0, born = 0;
+      // Mirrored, so the waving hand is the one that comes round the corner first
+      const pose = (e: number, lift: number) => {
+        canvas.style.transform = `translate(${((1 - e) * 130).toFixed(1)}%,${lift.toFixed(1)}px) rotate(${(-18 + (1 - e) * 30).toFixed(1)}deg) scaleX(-1)`;
+        band.style.setProperty('--p', e.toFixed(3));
+      };
+      live.loop((ms) => {
+        const taking = !born;
+        if (taking) { // starts where the picture is, once that has stopped moving
+          if (pic.getAnimations().length || performance.now() < hideUntil) return;
+          born = ms; p = band.classList.contains('in') ? 1 : 0;
+        }
+        const vh = innerHeight, r = band.getBoundingClientRect(), k = ease((ms - born) / 1200);
+        p += ((ms < hideUntil ? 0 : clamp((vh * 0.82 - r.top) / (vh * 0.4))) - p) * 0.15 * k;
+        const e = 1 - Math.pow(1 - p, 3), off = (r.top + r.height / 2 - vh / 2) / vh;
+        pose(e, clamp(off * 70, -45, 45) * k);
+        if (taking || p > 0.02) live.draw(2 + (ms - born) / 1000, 0.1 + (1 - e) * 1.3 + (off * 0.5 + mouse * 0.35) * k, 1);
+        if (taking) { band.classList.remove('flat'); canvas.hidden = false; pic.hidden = true; }
+      });
+    },
   });
+  new IntersectionObserver(([e]) => { band.classList.toggle('in', still.matches || e.isIntersecting || e.boundingClientRect.top < 0); }, { rootMargin: '0px 0px -25%' }).observe(band);
 </script>
