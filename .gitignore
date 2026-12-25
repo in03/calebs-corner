@@ -1,2 +1,5 @@
-.DS_Store
-.obsidian
+node_modules
+dist
+.astro
+.cache
+.vercel

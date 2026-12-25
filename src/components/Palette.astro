@@ -1,0 +1,50 @@
+<dialog id="palette" aria-label="Search the site">
+  <input type="search" placeholder="Find a thing, or a thought" autocomplete="off" aria-label="Search" />
+  <ul></ul>
+</dialog>
+<style>
+  dialog { width: min(560px, calc(100vw - 32px)); margin-top: 12vh; padding: 0; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--ink); box-shadow: 0 30px 80px -20px rgb(0 0 0 / 0.5); }
+  dialog::backdrop { background: rgb(10 12 16 / 0.45); backdrop-filter: blur(3px); }
+  input { width: 100%; border: 0; border-bottom: 1px solid var(--line); background: none; color: inherit; font: 500 18px var(--body); padding: 18px 20px; outline: 0; }
+  ul { list-style: none; margin: 0; padding: 8px; max-height: 52vh; overflow: auto; }
+</style>
+<style is:global>
+  #palette li a { display: flex; justify-content: space-between; gap: 14px; padding: 10px 12px; border-radius: 10px; text-decoration: none; }
+  #palette li a:hover, #palette li a:focus-visible, #palette li a.on { background: var(--bg); outline: 0; color: inherit; }
+  #palette li span { font: 500 12px var(--mono); color: var(--muted); white-space: nowrap; }
+</style>
+<script>
+  type Item = { title: string; url: string; kind: string; text: string };
+  const dialog = document.querySelector<HTMLDialogElement>('#palette')!;
+  const input = dialog.querySelector('input')!;
+  const list = dialog.querySelector('ul')!;
+  let items: Item[] = [];
+  let on = 0;
+  const draw = () => {
+    const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+    const hits = items.filter((i) => words.every((w) => (i.title + ' ' + i.text).toLowerCase().includes(w))).slice(0, 12);
+    on = Math.max(0, Math.min(on, hits.length - 1));
+    list.replaceChildren(...hits.map((h, n) => {
+      const li = document.createElement('li'), a = document.createElement('a'), s = document.createElement('span');
+      a.href = h.url; a.textContent = h.title; s.textContent = h.kind; a.append(s);
+      if (n === on) a.className = 'on';
+      li.append(a); return li;
+    }));
+    if (!hits.length) list.textContent = items.length ? 'Nah. Nothin.' : 'Hang on…';
+  };
+  const open = async () => {
+    dialog.showModal(); input.value = ''; on = 0; draw();
+    if (!items.length) { items = await (await fetch('/search.json')).json(); draw(); }
+  };
+  document.querySelectorAll('[data-search]').forEach((b) => b.addEventListener('click', open));
+  addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'k') { e.preventDefault(); dialog.open ? dialog.close() : open(); }
+  });
+  input.addEventListener('input', () => { on = 0; draw(); });
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); on += e.key === 'ArrowDown' ? 1 : -1; draw(); }
+    if (e.key === 'Escape') { e.preventDefault(); dialog.close(); }
+    if (e.key === 'Enter') list.querySelector<HTMLAnchorElement>('a.on')?.click();
+  });
+  dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+</script>

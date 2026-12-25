@@ -1,0 +1,87 @@
+---
+// Caleb, in his corner. The helmet pops round the edge and the words wrap around it. Once all of it is on
+// screen the visor goes up. Both play out by themselves: scrolling only decides when they start.
+---
+<section class="corner" id="about">
+  <button type="button" class="me" aria-label="Caleb in a space helmet. Open or close the visor"><canvas width="933" height="994"></canvas></button>
+  <h2>This is <br class="m" />my little <br />corner <br class="m" />of the <br />internet.</h2>
+  <p>Hi, I'm Caleb. I'm a busy dad, husband and hobbyist tinkerer. By day I lead APAC support at <a href="https://elevenlabs.io">ElevenLabs</a>, helping big companies get their AI agents behaving and generative pipelines flowing.</p>
+  <p>This is where I write about the things I'm learning, building and thinking about. I try to keep it light and fun. Feel free to poke around!</p>
+  <p class="links">Wanna connect? <a href="https://github.com/in03">GitHub</a> <a href="https://x.com/caleb_trevatt">Twitter</a></p>
+</section>
+<style>
+  .corner { position: relative; display: flow-root; margin: 72px calc(50% - 50vw) 0; padding: 32px max(20px, calc(50vw - 540px)) 44px; overflow-x: clip; }
+  h2 { font-size: min(8.5vw, 109px); font-weight: 750; line-height: 0.98; letter-spacing: -0.038em; text-wrap: nowrap; margin-bottom: 26px; font-stretch: 100%; transition: font-stretch 0.55s cubic-bezier(0.2, 0.9, 0.25, 1); }
+  .in h2 { font-stretch: 88%; }
+  .m { display: none; }
+  p { margin: 0 0 14px; font-size: 19px; color: var(--muted); }
+  .links { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 22px 0 0; }
+  .links a { font-weight: 600; color: var(--ink); }
+  /* the outline of the helmet, so the text runs down the side of it instead of down a box */
+  .me { float: right; width: clamp(290px, 37vw, 440px); margin: 0; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; shape-margin: 26px;
+    shape-outside: polygon(100% 0, 48% 2%, 33% 7%, 27% 11.6%, 20% 20%, 14% 28%, 10.5% 35%, 10.5% 42%, 12% 47%, 9% 57%, 7% 65%, 7.5% 71%, 10% 75%, 14.5% 79%, 21% 83%, 29% 88%, 41% 92%, 59% 95.5%, 100% 95.5%); }
+  canvas { display: block; width: 100%; aspect-ratio: 933 / 994; transform: translateX(130%); will-change: transform; }
+  @media (max-width: 760px) {
+    .corner { margin-top: 56px; padding-top: 24px; padding-bottom: 12px; }
+    .m { display: inline; }
+    h2 { font-size: min(12.5vw, 88px); }
+    p { font-size: 18px; }
+    .me { width: 58vw; margin-right: -9vw; shape-margin: 10px; }
+  }
+</style>
+<script>
+  import { helmet, W, H } from '../helmet';
+  import { still, ease } from '../gl';
+  const band = document.querySelector<HTMLElement>('.corner')!, me = band.querySelector<HTMLButtonElement>('.me')!, canvas = me.querySelector('canvas')!;
+  const load = (src: string) => { const i = new Image(); i.src = src; return i.decode().then(() => i); };
+
+  // Something that travels from one value to another over a set time, and always finishes the trip
+  const mover = (curve: (t: number) => number) => {
+    let from = 0, to = 0, at = 0, ms = 1;
+    const now = (t: number) => (t >= at + ms ? to : t <= at ? from : from + (to - from) * curve((t - at) / ms));
+    return { now, to: () => to, end: () => at + ms, go: (v: number, t: number, took: number, wait = 0) => { if (v === to) return; from = now(t); to = v; at = t + wait; ms = took; } };
+  };
+  const arrive = (t: number) => 1 + 2.2 * Math.pow(t - 1, 3) + 1.2 * Math.pow(t - 1, 2); // overshoots a touch
+  const flick = (t: number) => (t < 0.72 ? ease(t / 0.72) : 1 - 0.05 * Math.sin((Math.PI * (t - 0.72)) / 0.28)); // hits the stop and bounces
+
+  async function start() {
+    const sheet = await load('/media/helmet.webp'), draw = helmet(canvas, sheet);
+    if (!draw) { // no WebGL: just say hello
+      canvas.style.transform = 'none'; band.classList.add('in');
+      const d = canvas.getContext('2d'), k = sheet.width / 1583, cut = (x: number, y: number, w: number, h: number, X: number, Y: number) => d?.drawImage(sheet, x * k, y * k, w * k, h * k, X, Y, w, h);
+      cut(0, 0, W - 12, H, 0, 0); cut(933, 565, 650, 360, 200, 34); return;
+    }
+    if (still.matches) { let up = 1; canvas.style.transform = 'none'; band.classList.add('in'); draw(up); me.addEventListener('click', () => draw((up = 1 - up))); addEventListener('resize', () => draw(up)); return; }
+
+    const slide = mover(arrive), visor = mover(flick);
+    let raf = 0, wiggle = -1e9, timer = 0, open = false;
+    // two quick goes, with the second eyebrow a moment behind the first
+    const brow = (t: number) => { const s = (t - wiggle) / 860; return s <= 0 || s >= 1 ? 0 : Math.pow(Math.sin(Math.PI * 2 * s), 2); };
+    const frame = () => {
+      const t = performance.now(), s = slide.now(t);
+      canvas.style.transform = `translateX(${((1 - s) * 130).toFixed(1)}%) rotate(${((1 - s) * 26).toFixed(1)}deg)`;
+      draw(visor.now(t), brow(t), brow(t - 70));
+      raf = t < Math.max(slide.end(), visor.end(), wiggle + 1000) ? requestAnimationFrame(frame) : 0;
+    };
+    const wake = () => { if (!raf) raf = requestAnimationFrame(frame); };
+    const cheeky = (ms: number) => {
+      clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        if (!visor.to()) return;
+        const r = me.getBoundingClientRect();
+        if (r.bottom > 0 && r.top < innerHeight && !document.hidden) { wiggle = performance.now(); wake(); }
+        cheeky(4000 + Math.random() * 4500);
+      }, ms);
+    };
+    const lift = (up: boolean, wait = 0) => { visor.go(up ? 1 : 0, performance.now(), up ? 950 : 600, wait); if (up) cheeky(wait + 1500); wake(); };
+    const look = () => {
+      const r = me.getBoundingClientRect(), seen = (innerHeight - r.top) / r.height, t = performance.now();
+      if (seen > 0.4 && !slide.to()) { slide.go(1, t, 700); band.classList.add('in'); wake(); }
+      if (seen > 0.92 && !open) { open = true; lift(true, Math.max(0, slide.end() - t) + 350); }
+      if (seen < 0.05 && slide.to()) { open = false; band.classList.remove('in'); visor.go(0, t, 1); slide.go(0, t, 1); wake(); } // off screen: get ready to do it again
+    };
+    me.addEventListener('click', () => lift(!visor.to()));
+    addEventListener('scroll', look, { passive: true }); addEventListener('resize', () => { look(); wake(); }); look(); wake();
+  }
+  new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); start().catch(() => {}); } }, { rootMargin: '1200px' }).observe(me);
+</script>

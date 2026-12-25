@@ -1,0 +1,25 @@
+{
+  "name": "calebs-corner",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "pull-projects": "node scripts/pull-projects.mjs",
+    "dev": "astro dev",
+    "build": "astro build"
+  },
+  "dependencies": {
+    "@astrojs/rss": "^4",
+    "@fontsource-variable/bricolage-grotesque": "^5",
+    "@fontsource-variable/instrument-sans": "^5",
+    "@fontsource-variable/jetbrains-mono": "^5",
+    "astro": "7.5.3",
+    "esbuild": "^0.28.2",
+    "moo": "^0.5.2",
+    "nearley": "^2.20.1",
+    "peerjs": "^1.5.5",
+    "sharp": "0.35.6"
+  }
+}

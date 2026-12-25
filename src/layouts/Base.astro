@@ -1,0 +1,60 @@
+---
+import '@fontsource-variable/bricolage-grotesque/wdth.css';
+import '@fontsource-variable/instrument-sans';
+import '@fontsource-variable/jetbrains-mono';
+import '../styles/global.css';
+import Palette from '../components/Palette.astro';
+const { title, description = "A little corner of the internet for the things I make, and the overthinking that goes with them." } = Astro.props;
+// only the real thing goes in search results, not previews
+const live = process.env.VERCEL_GIT_COMMIT_REF === 'master';
+const full = title ? `${title} · Caleb Trevatt` : 'Caleb Trevatt';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    {live ? <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} /> : <meta name="robots" content="noindex" />}
+    <title>{full}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={full} />
+    <meta property="og:description" content={description} />
+    <link rel="alternate" type="application/rss+xml" title="Caleb Trevatt" href="/rss.xml" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='%23ff5b1f'/%3E%3C/svg%3E" />
+    <script is:inline>
+      try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site wrap">
+      <a class="name" href="/"><i></i><span>Caleb<span class="sur"> Trevatt</span></span></a>
+      <nav aria-label="Main">
+        <a href="/#things">Things</a>
+        <a href="/#thinkering">Thinkering</a>
+        <a href="/#about">Me</a>
+        <button type="button" data-search aria-label="Find something"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" /><path d="m12.8 12.8 4.7 4.7" /></svg></button>
+        <button type="button" id="theme" aria-label="Lights on or off"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" /><path class="fill" d="M10 3a7 7 0 0 1 0 14z" /></svg></button>
+      </nav>
+    </header>
+    <main id="main" class="wrap"><slot /></main>
+    <footer class="site wrap">
+      <span class="meta">Built with Astro. Supervised by a goat.</span>
+      <nav aria-label="Elsewhere" class="meta">
+        <a href="https://github.com/in03">GitHub</a>
+        <a href="https://x.com/caleb_trevatt">Twitter</a>
+        <a href="/rss.xml">RSS</a>
+      </nav>
+    </footer>
+    <Palette />
+    <script>
+      addEventListener('storage', (e) => { if (e.key === 'theme' && e.newValue) document.documentElement.dataset.theme = e.newValue; });
+      document.getElementById('theme')!.addEventListener('click', () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+        root.dataset.theme = dark ? 'light' : 'dark';
+        try { localStorage.setItem('theme', root.dataset.theme); } catch {}
+      });
+    </script>
+  </body>
+</html>

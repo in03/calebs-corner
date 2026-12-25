@@ -1,0 +1,20 @@
+import { defineCollection } from 'astro:content';
+import { glob } from 'astro/loaders';
+import { z } from 'astro/zod';
+
+const posts = defineCollection({
+  loader: glob({ pattern: '*/index.md', base: './src/content/posts', generateId: ({ entry }) => entry.split('/')[0] }),
+  schema: ({ image }) => z.object({ title: z.string(), description: z.string(), date: z.coerce.date(), kind: z.enum(['essay', 'snippet']), cover: image().optional() }),
+});
+const notes = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/notes' }),
+  schema: z.object({ date: z.coerce.date(), topic: z.string(), sample: z.boolean().default(false) }),
+});
+const projects = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/projects' }),
+  schema: z.object({
+    title: z.string(), tagline: z.string(), status: z.string(), order: z.number(),
+    stack: z.array(z.string()), links: z.array(z.object({ label: z.string(), href: z.string() })),
+  }),
+});
+export const collections = { posts, notes, projects };

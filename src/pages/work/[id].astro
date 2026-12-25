@@ -1,0 +1,51 @@
+---
+import { getCollection, render } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Cover from '../../components/Cover.astro';
+import Playground from '../../components/Playground.astro';
+import TlpDemo from '../../components/TlpDemo.astro';
+import Album from '../../components/Album.astro';
+import send from '../../assets/clackbox-send.png';
+import receive from '../../assets/clackbox-receive.png';
+import demo from '../../assets/clackbox-demo.jpg';
+
+export async function getStaticPaths() {
+  const all = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+  return all.map((p, i) => ({ params: { id: p.id }, props: { p, next: all[(i + 1) % all.length] } }));
+}
+const { p, next } = Astro.props;
+const { Content } = await render(p);
+---
+<Base title={p.data.title} description={p.data.tagline}>
+  <div class="page-head">
+    <span class="meta">{p.data.status}</span>
+    <h1><span style={`view-transition-name: title-${p.id}`}>{p.data.title}</span></h1>
+    <p class="lede">{p.data.tagline}</p>
+  </div>
+  {p.id === 'tlp' ? <TlpDemo /> : <div class="hero-media cover" style={`view-transition-name: cover-${p.id}`}><Cover id={p.id} eager /></div>}
+  <div class="split">
+    <aside class="rail">
+      <div><span class="meta">Made of</span><ul>{p.data.stack.map((s) => <li>{s}</li>)}</ul></div>
+      <div class="actions" style="margin:0">{p.data.links.map((l, i) => <a class={i ? 'plain' : 'btn'} href={l.href}>{l.label}</a>)}</div>
+    </aside>
+    <div class="prose">
+      <Content />
+      {p.id === 'slanglang' && <Playground />}
+      {p.id === 'stress-scapes' && <Album />}
+      {p.id === 'clackbox' && (
+        <>
+          <h2>See it go</h2>
+          <video controls preload="none" playsinline poster={demo.src} src="https://in03.github.io/clackbox/demo.mp4"></video>
+          <div class="shots">
+            <Image src={send} alt="Text to Morse tab: a message being sent, showing the current letter and its dots and dashes" widths={[360, 640]} sizes="340px" />
+            <Image src={receive} alt="Morse to text tab: the letters HI decoded from key taps" widths={[360, 640]} sizes="340px" />
+          </div>
+          <h2>Build log</h2>
+          <div class="panel"><p style="margin:0">Episode one is being written. Snags and photos included. Goat optional.</p></div>
+        </>
+      )}
+      <div class="pager"><a href="/#things">← All the things</a><a href={`/work/${next.id}`}>Next thing: {next.data.title} →</a></div>
+    </div>
+  </div>
+</Base>

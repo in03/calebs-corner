@@ -1,0 +1,50 @@
+---
+// Types out real SlangLang, then shows what the real compiler prints for it.
+---
+<div class="slang" aria-hidden="true">
+  <pre><code><b>greet on the barbie:</b>{'\n'}  <b>Crikey!</b> bloody gday mate{'\n'}<b>fair go.</b>{'\n'}greet</code><i></i>{'\n'}<samp>&gt; gday</samp></pre>
+</div>
+<style>
+  .slang { position: absolute; inset: 0; display: grid; place-items: center; container-type: size; }
+  pre { width: 27ch; height: 10.32em; margin: 0; font: 500 clamp(13px, 4.1cqw, 21px)/1.72 var(--mono); text-align: left; white-space: pre; }
+  code { font: inherit; }
+  code :global(b) { color: #ff8a5c; font-weight: 600; }
+  samp { font: inherit; color: #6fe0a0; }
+  i { display: inline-block; width: 0.55em; height: 1.15em; margin-left: 1px; vertical-align: -0.2em; background: #ff8a5c; animation: blink 1.06s steps(1) infinite; }
+  .busy i { animation: none; }
+  @keyframes blink { 50% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { i { animation: none; } }
+</style>
+<script>
+  import { play } from '../play';
+  const WORDS = /(greet on the barbie:|Crikey!|fair go\.| is bloody| is flamin| mate$)/gm;
+  const programs = [
+    ['name is bloody Bruce mate\nsnags is flamin ripper\nCrikey! name\nCrikey! snags', '> Bruce\n> 6'],
+    ['greet on the barbie:\n  Crikey! bloody gday mate\nfair go.\ngreet', '> gday'],
+  ];
+  document.querySelectorAll<HTMLElement>('.slang').forEach((el) => {
+    const code = el.querySelector('code')!, out = el.querySelector('samp')!;
+    // colour the whole program first, then reveal it, so words don't change colour halfway through being typed
+    const show = (src: string, n: number) => {
+      let at = 0;
+      code.replaceChildren(...src.split(WORDS).map((part, i) => {
+        const e = document.createElement(i % 2 ? 'b' : 'span'); e.textContent = part.slice(0, Math.max(0, n - at)); at += part.length; return e;
+      }));
+    };
+    play(el, async (wait) => {
+      for (const [src, prints] of programs) {
+        out.textContent = ''; show(src, 0); await wait(500);
+        el.classList.add('busy');
+        for (let n = 1; n <= src.length; n++) {
+          show(src, n);
+          if (src[n - 1] !== ' ') await wait(src[n - 1] === '\n' ? 260 : 38 + Math.random() * 60);
+        }
+        el.classList.remove('busy');
+        await wait(650); out.textContent = prints; await wait(2800);
+        el.classList.add('busy'); out.textContent = '';
+        for (let n = src.length; n > 0; n -= 2) { show(src, n); await wait(14); }
+        el.classList.remove('busy');
+      }
+    });
+  });
+</script>

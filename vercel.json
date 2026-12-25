@@ -1,0 +1,12 @@
+{
+  "redirects": [
+    {"source": "/blog/:slug{/}?", "destination": "/writing/:slug", "permanent": true},
+    {"source": "/snippets/:slug{/}?", "destination": "/writing/:slug", "permanent": true},
+    {"source": "/blog{/}?", "destination": "/#thinkering", "permanent": true},
+    {"source": "/snippets{/}?", "destination": "/#thinkering", "permanent": true},
+    {"source": "/tags(.*)", "destination": "/#thinkering", "permanent": true},
+    {"source": "/categories(.*)", "destination": "/#thinkering", "permanent": true},
+    {"source": "/about{/}?", "destination": "/#about", "permanent": true},
+    {"source": "/atom.xml", "destination": "/rss.xml", "permanent": true}
+  ]
+}

@@ -1,0 +1,30 @@
+---
+// The real F1b box, drawn from the same meshes as the 3D viewer. Scrolling turns it and takes it apart.
+import { Image } from 'astro:assets';
+import photo from '../assets/clackbox.jpg';
+const { eager = false } = Astro.props;
+---
+<div class="f1b">
+  <Image src={photo} alt="The finished Clackbox: a white printed box with a telegraph key bolted to the lid" widths={[480, 800, 1280]} sizes="(max-width: 860px) 100vw, 700px" loading={eager ? 'eager' : 'lazy'} />
+  <canvas role="img" aria-label="3D model of the Clackbox that turns and comes apart as you scroll"></canvas>
+  <span class="meta">F1b, after about 35 goes</span>
+</div>
+<style>
+  .f1b { position: absolute; inset: 0; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.5s; }
+  .up canvas { opacity: 1; }
+  .f1b :global(img) { display: none; }
+  .flat :global(img) { display: block; position: absolute; inset: 0; }
+  .flat canvas, .flat span { display: none; }
+  span { position: absolute; left: 16px; bottom: 12px; color: #9aa1ac; pointer-events: none; }
+</style>
+<script>
+  import { box } from '../box';
+  for (const el of document.querySelectorAll<HTMLElement>('.f1b')) {
+    new IntersectionObserver((e, o) => {
+      if (!e[0].isIntersecting) return;
+      o.disconnect();
+      box(el).catch(() => el.classList.add('flat')); // no WebGL or no model: here's a photo of it instead
+    }, { rootMargin: '900px' }).observe(el);
+  }
+</script>

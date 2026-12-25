@@ -1,0 +1,45 @@
+---
+// The whole idea in one picture: a message goes in, becomes chores, and comes out the other side as they get ticked.
+const parts = ["G'd", 'ay ', 'mat', 'e'];
+---
+<div class="mini" aria-hidden="true">
+  <p class="out"><span>G'day mate</span></p>
+  <ul>
+    <li class="milk">Buy milk</li>
+    {parts.map((p, i) => <li class="in done">Packet {i + 1} of {parts.length}: "{p}"</li>)}
+  </ul>
+  <p class="got"><span>{parts.map((p) => <b class="in">{p}</b>)}</span></p>
+</div>
+<style>
+  .mini { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 9px; padding: 0 9%; container-type: size; }
+  p { margin: 0; display: flex; }
+  .out { justify-content: flex-end; }
+  p span { padding: 4px 11px; border-radius: 10px; font: 600 clamp(14px, 3.5cqw, 19px)/1.4 var(--body); white-space: pre; }
+  .out span { background: #ff7440; color: #14161a; }
+  .got span { background: #39414e; color: #eceef2; }
+  .got b { font-weight: 600; opacity: 0.12; transition: opacity 0.25s; }
+  .got b.in { opacity: 1; }
+  ul { list-style: none; margin: 0; padding: 0; font: 500 clamp(12.5px, 3.1cqw, 17px)/1.72 var(--mono); }
+  li { position: relative; padding-left: 1.9em; opacity: 0; transform: translateY(6px); transition: opacity 0.2s, transform 0.2s, color 0.2s; white-space: pre; }
+  li.in, .milk { opacity: 1; transform: none; }
+  li::before { content: ''; position: absolute; left: 0; top: 0.32em; width: 1.12em; height: 1.12em; box-sizing: border-box; border: 1.5px solid #9aa1ac; border-radius: 3px; }
+  li.done { color: #9aa1ac; text-decoration: line-through; }
+  li.done::before { background: #ff7440 linear-gradient(#14161a, #14161a) no-repeat 0 0 / 0 0; border-color: #ff7440; }
+  li.done::after { content: ''; position: absolute; left: 0.36em; top: 0.44em; width: 0.4em; height: 0.64em; box-sizing: border-box; border: solid #14161a; border-width: 0 2px 2px 0; transform: rotate(42deg); }
+</style>
+<script>
+  import { play } from '../play';
+  document.querySelectorAll('.mini').forEach((el) => {
+    const chores = [...el.querySelectorAll('li:not(.milk)')], got = [...el.querySelectorAll('.got b')];
+    play(el, async (wait) => {
+      chores.forEach((c) => c.classList.remove('in', 'done')); got.forEach((g) => g.classList.remove('in'));
+      await wait(1100);
+      for (let i = 0; i < chores.length; i++) {
+        chores[i].classList.add('in'); await wait(750);
+        chores[i].classList.add('done'); await wait(180);
+        got[i].classList.add('in'); await wait(420);
+      }
+      await wait(3600);
+    });
+  });
+</script>

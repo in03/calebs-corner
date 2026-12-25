@@ -1,0 +1,41 @@
+---
+import { getCollection, render } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import { day, iso } from '../../lib';
+
+export async function getStaticPaths() {
+  const all = (await getCollection('posts')).sort((a, b) => +b.data.date - +a.data.date);
+  return all.map((post, i) => ({ params: { id: post.id }, props: { post, newer: all[i - 1], older: all[i + 1] } }));
+}
+const { post, newer, older } = Astro.props;
+const { Content, headings } = await render(post);
+const minutes = Math.max(1, Math.round((post.body ?? '').split(/\s+/).length / 220));
+---
+<Base title={post.data.title} description={post.data.description}>
+  <div class="progress" aria-hidden="true"></div>
+  <article>
+    <div class="page-head">
+      <span class="meta"><time datetime={iso(post.data.date)}>{day(post.data.date)}</time> · {minutes} min read</span>
+      <h1><span style={`view-transition-name: title-${post.id}`}>{post.data.title}</span></h1>
+      <p class="lede">{post.data.description}</p>
+    </div>
+    {post.data.cover && <div class="hero-media cover"><Image src={post.data.cover} alt="" widths={[480, 960, 1600]} sizes="(max-width: 1120px) 100vw, 1080px" loading="eager" /></div>}
+    <div class="split">
+      <aside class="rail">
+        {headings.length > 1 && (
+          <nav class="toc" aria-label="On this page"><span class="meta">On this page</span>
+            <ul>{headings.filter((h) => h.depth === 2 || h.depth === 3).map((h) => <li style={h.depth === 3 ? 'padding-left:12px' : ''}><a href={`#${h.slug}`}>{h.text}</a></li>)}</ul>
+          </nav>
+        )}
+      </aside>
+      <div class="prose">
+        <Content />
+        <div class="pager">
+          {older ? <a href={`/writing/${older.id}`}>← {older.data.title}</a> : <span></span>}
+          {newer && <a href={`/writing/${newer.id}`}>{newer.data.title} →</a>}
+        </div>
+      </div>
+    </div>
+  </article>
+</Base>

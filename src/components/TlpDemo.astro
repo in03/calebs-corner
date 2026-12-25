@@ -1,0 +1,24 @@
+---
+// Two real TLP clients, each in its own frame. The only thing they share is the to-do list.
+---
+<div class="ends">
+  <iframe title="TLP sender" data-end="sender"></iframe>
+  <iframe title="TLP receiver" data-end="receiver"></iframe>
+</div>
+<div class="under">
+  <p>The Sender's message gets chopped into to-dos. The Receiver reads each one and ticks it off, and the tick is how the Sender knows it arrived. That first one was free, so have a go yourself.</p>
+  <div class="actions"><a class="btn ghost" id="third" target="_blank" rel="noopener" href="/tlp">Add a third end</a></div>
+</div>
+<style>
+  .ends { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  iframe { display: block; width: 100%; height: 660px; border: 1.5px solid var(--edge); border-radius: 18px; background: var(--surface); box-shadow: 0 7px 0 -1.5px var(--ghost-lip), 0 7px 0 0 var(--edge); }
+  .under { display: flex; justify-content: space-between; align-items: center; gap: 14px 40px; margin-top: 26px; }
+  .under p { margin: 0; max-width: 40em; font-size: 18px; }
+  .under .actions { margin: 0; flex: none; }
+  @media (max-width: 860px) { .ends { grid-template-columns: minmax(0, 1fr); gap: 22px; } iframe { height: 560px; } iframe + iframe { height: 480px; } .under { flex-direction: column; align-items: flex-start; } }
+</style>
+<script>
+  const room = [...crypto.getRandomValues(new Uint8Array(12))].map((b) => (b % 36).toString(36)).join('');
+  document.querySelectorAll<HTMLIFrameElement>('.ends iframe').forEach((f) => f.contentWindow?.location.replace(`/tlp/?list=${room}&end=${f.dataset.end}`));
+  document.querySelector<HTMLAnchorElement>('#third')!.href = `/tlp/?list=${room}`;
+</script>

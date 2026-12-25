@@ -1,9 +1,29 @@
 # Caleb's Corner
 
-[![Deploy to Pages](https://github.com/in03/calebs-corner/actions/workflows/github.pages.yaml/badge.svg)](https://github.com/in03/calebs-corner/actions/workflows/github.pages.yaml)
+My little corner of the internet, at [calebtrevatt.com](https://calebtrevatt.com). Built with [Astro](https://astro.build), hosted on Vercel, supervised by a goat.
 
-***My humble blog*** 😌
+## Writing something
 
-After many moons running Hugo, I got frustrated with fragile build issues, slow image handling and deprecations and decided to experiment with Zola again.
+- **Radio chatter** (short notes): add a Markdown file to `src/content/notes`
 
-The theme is [DuckQuill](https://www.getzola.org/themes/duckquill/) made by the very capable [David Lapshin](https://daudix.one/). Thanks David!
+  ```md
+  ---
+  date: 2026-12-25
+  topic: Stray thought
+  ---
+  Half an opinion.
+  ```
+
+- **Long transmissions** (posts): add a folder with an `index.md` to `src/content/posts`
+- **Things** (projects): `src/content/projects`
+
+Anything pushed to `master` goes live.
+
+## Running it
+
+```sh
+npm install
+npm run dev
+```
+
+The old Zola site lives on the `archive/zola` branch.

@@ -1,0 +1,28 @@
+---
+const tracks = [
+  'Neverending THX Intro', 'Mass Childcare Tantrum', 'Caving Claustrophobia in C Minor', 'Corporate Skyscraper Fire Evacuation',
+  'No one lives in this faulty submarine', 'Airplane Baby and the Chair Kickers', 'Manager Breathing Down your Neck', 'McMedley: Beeping and Burgers',
+  "Hell's Kitchen's Kitchen", 'Untethered in Deep Space', 'Late to your own Wedding', 'A Whole Day of Hard Work with a Blocked Left Ear',
+  'Desperate for a Toilet in a Foreign Country', 'Family Dinner: Awkward Pregnancy Announcement',
+];
+---
+<div class="panel album">
+  <ol>{tracks.map((t, i) => <li class={i === 3 ? 'on' : ''}><span>{t}</span>{i === 3 && <button type="button" class="btn" data-play>Panic</button>}</li>)}</ol>
+  <p class="meta">Track 4 is the only one you can hear so far. It has screaming in it. Check who's in the room.</p>
+  <audio preload="none" src="/media/stress-scapes/Corporate-Skyscraper-Fire-Evacuation-Demo.mp3"></audio>
+</div>
+<style>
+  ol { margin: 0; padding: 0; list-style: none; counter-reset: t; }
+  li { counter-increment: t; display: flex; align-items: center; gap: 14px; min-height: 42px; border-bottom: 1px solid var(--line); font-size: 16px; line-height: 1.35; color: var(--muted); }
+  li::before { content: counter(t); font: 500 12.5px var(--mono); width: 20px; text-align: right; flex: none; }
+  li span { flex: 1; min-width: 0; }
+  li.on { color: var(--ink); font-weight: 600; padding-block: 10px 14px; }
+  p { margin: 14px 0 0; }
+</style>
+<script>
+  const audio = document.querySelector<HTMLAudioElement>('.album audio')!;
+  const btn = document.querySelector<HTMLButtonElement>('[data-play]')!;
+  btn.addEventListener('click', () => { audio.paused ? audio.play() : audio.pause(); });
+  audio.addEventListener('play', () => { btn.textContent = 'Make it stop'; });
+  audio.addEventListener('pause', () => { btn.textContent = 'Panic'; });
+</script>
