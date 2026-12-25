@@ -118,7 +118,7 @@ main:has(.corner)+footer.site{margin-top:0}
  .work{grid-template-columns:minmax(0,1fr)}
  .card.feature{grid-column:auto;flex-direction:column}.card.feature .cover{min-height:0;flex:none;aspect-ratio:4/5}.card.feature .text{padding:22px}.card.feature + .card.feature{flex-direction:column}.card.feature + .card.feature .cover{min-height:0;aspect-ratio:1}
  .log li{grid-template-columns:minmax(0,1fr);gap:6px}
- .rail{position:static;gap:14px}.rail .toc{display:none}
+ .rail{position:static;gap:14px}.rail:not(:has(*)){display:none}.rail .toc{display:none}
  .hero-media{aspect-ratio:4/3}.hero-media:has(.f1b){aspect-ratio:4/5}.hero-media:is(:has(.slang),:has(.stress),:has(.haiku)){aspect-ratio:4/3}
  header.site{flex-wrap:nowrap;padding-block:10px}header.site nav{gap:20px}
 }

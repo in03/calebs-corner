@@ -1,8 +1,10 @@
 {
   "redirects": [
-    {"source": "/blog/(ai-for-the-shell|getting-good|obsidian-ai-voice-notes|how-to-blog){/}?", "destination": "/#thinkering", "permanent": false},
+    {"source": "/blog/hyperot-and-the-future-of-web{/}?", "destination": "/writing/fixing-ipv6-adoption", "permanent": true},
+    {"source": "/writing/hyperot-and-the-future-of-web{/}?", "destination": "/writing/fixing-ipv6-adoption", "permanent": true},
+    {"source": "/blog/(how-dry|ai-for-the-shell|getting-good|obsidian-ai-voice-notes|how-to-blog){/}?", "destination": "/#thinkering", "permanent": false},
     {"source": "/snippets/(zola|dock-adjustments|calculate-aspect-ratio){/}?", "destination": "/#thinkering", "permanent": false},
-    {"source": "/writing/(ai-for-the-shell|getting-good|obsidian-ai-voice-notes|how-to-blog|zola|dock-adjustments|calculate-aspect-ratio){/}?", "destination": "/#thinkering", "permanent": false},
+    {"source": "/writing/(how-dry|ai-for-the-shell|getting-good|obsidian-ai-voice-notes|how-to-blog|zola|dock-adjustments|calculate-aspect-ratio){/}?", "destination": "/#thinkering", "permanent": false},
     {"source": "/blog/:slug{/}?", "destination": "/writing/:slug", "permanent": true},
     {"source": "/snippets/:slug{/}?", "destination": "/writing/:slug", "permanent": true},
     {"source": "/blog{/}?", "destination": "/#thinkering", "permanent": true},

@@ -1,0 +1,49 @@
+---
+// IPv6 addresses you could say out loud. The word list is from HexMex, the over-complicated original of this joke.
+---
+<div class="hex panel">
+  <p class="addr" role="group" aria-label="Your IPv6 address"><b>fd00</b>{['cafe', 'babe', 'aced', 'c0de', 'beef', 'd1ed', 'fade'].map((w) => <>:<button type="button" aria-label={`${w}, swap this word`}>{w}</button></>)}</p>
+  <div class="actions"><button type="button" class="btn new">Fix it again</button><button type="button" class="btn ghost copy">Copy</button></div>
+  <p class="meta">Tap a word if you don't like it.</p>
+</div>
+<p>They all start with <code>fd00</code>, so they only work on your own network and nobody can stop you. Strictly speaking, the next bit is meant to be random. I picked the words at random. Next question.</p>
+<p>You're welcome, internet.</p>
+<style>
+  .hex { margin: 1.8em 0; padding: 26px; }
+  .addr { margin: 0; font: 600 clamp(21px, 3.3vw, 27px)/1.6 var(--mono); color: var(--muted); }
+  .addr b { font-weight: 600; }
+  .addr button { padding: 0 0.1em; border: 0; border-radius: 6px; background: none; color: var(--accent-ink); font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  .addr button:hover { background: var(--bg); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+  .actions { margin-top: 18px; }
+  .meta { margin: 14px 0 0; }
+  @media (max-width: 480px) { .hex { padding: 20px 18px; } }
+</style>
+<script>
+  import { still } from '../gl';
+  const WORDS = '0b0e 1ced 1dea abba ac1d aced b0de b1de baba babe bead beef c0c0 c0de c1a0 cafe d0d0 d1ce d1ed dada dead deaf dec0 deed def1 f00d f1fe face fade feed'.split(' ');
+  const root = document.querySelector('.hex')!, slots = [...root.querySelectorAll<HTMLButtonElement>('.addr button')], copy = root.querySelector<HTMLButtonElement>('.copy')!;
+  const spare = () => { const used = slots.map((s) => s.dataset.word ?? s.textContent); return WORDS.filter((w) => !used.includes(w)); };
+  const spin = new Map<HTMLElement, number>();
+  const set = (slot: HTMLButtonElement, word: string, wait = 0) => {
+    slot.dataset.word = word; slot.setAttribute('aria-label', `${word}, swap this word`);
+    clearInterval(spin.get(slot));
+    if (still.matches) { slot.textContent = word; return; }
+    const until = performance.now() + 220 + wait; // rattle through some proper ugly hex first
+    spin.set(slot, window.setInterval(() => {
+      const done = performance.now() > until;
+      slot.textContent = done ? word : Math.floor(Math.random() * 65536).toString(16).padStart(4, '0');
+      if (done) clearInterval(spin.get(slot));
+    }, 45));
+  };
+  const pick = (from: string[]) => from[Math.floor(Math.random() * from.length)];
+  slots.forEach((s) => s.addEventListener('click', () => set(s, pick(spare()))));
+  root.querySelector('.new')!.addEventListener('click', () => {
+    const deck = [...WORDS].sort(() => Math.random() - 0.5);
+    slots.forEach((s, i) => set(s, deck[i], i * 90));
+  });
+  copy.addEventListener('click', async () => {
+    const address = ['fd00', ...slots.map((s) => s.dataset.word ?? s.textContent)].join(':');
+    try { await navigator.clipboard.writeText(address); copy.textContent = 'Copied'; } catch { copy.textContent = 'Select it by hand, sorry'; }
+    setTimeout(() => { copy.textContent = 'Copy'; }, 1800);
+  });
+</script>

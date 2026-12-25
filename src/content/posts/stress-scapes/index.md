@@ -3,7 +3,6 @@ title: "Stress-Scapes are Poised to Dethrone your \"Chill Study\""
 description: "How your performance could benefit from simulated high-pressure environments."
 date: 2025-01-19
 kind: essay
-cover: ./lofi-stress-scape.webp
 ---
 
 ## The Problem
