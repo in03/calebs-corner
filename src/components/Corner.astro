@@ -45,11 +45,10 @@
   const flick = (t: number) => (t < 0.72 ? ease(t / 0.72) : 1 - 0.05 * Math.sin((Math.PI * (t - 0.72)) / 0.28)); // hits the stop and bounces
 
   async function start() {
-    const sheet = await load('/media/helmet.webp'), draw = burned() ? null : helmet(canvas, sheet);
-    if (!draw) { // no WebGL: just say hello
+    const [shell, hole] = await Promise.all(['/media/helmet-shell.webp', '/media/helmet-window.png'].map(load)), draw = burned() ? null : helmet(canvas, shell, hole);
+    if (!draw) { // no WebGL: just say hello, with the visor tucked away
       canvas.style.transform = 'none'; band.classList.add('in');
-      const d = canvas.getContext('2d'), k = sheet.width / 1583, cut = (x: number, y: number, w: number, h: number, X: number, Y: number) => d?.drawImage(sheet, x * k, y * k, w * k, h * k, X, Y, w, h);
-      cut(0, 0, W - 12, H, 0, 0); cut(933, 565, 650, 360, 200, 34); return;
+      canvas.getContext('2d')?.drawImage(shell, 0, 0, W - 12, H); return;
     }
     if (still.matches) { let up = 1; canvas.style.transform = 'none'; band.classList.add('in'); draw(up); me.addEventListener('click', () => draw((up = 1 - up))); addEventListener('resize', () => draw(up)); return; }
 
