@@ -30,8 +30,8 @@ float fbm(vec2 p){float a=n2(p)*.5;p=mat2(1.6,1.2,-1.2,1.6)*p+3.1;a+=n2(p)*.25;p
 float stars(vec2 q,float size,float few){
  vec2 g=q*size,i=floor(g),f=fract(g)-.5,o=vec2(h2(i+3.),h2(i+11.))-.5;float b=h2(i+27.);
  return smoothstep(few,1.,b)*smoothstep(.16,.02,length(f-o*.6));}
-const vec3 SUN=vec3(.5636,.6361,.5269),EARTH=vec3(.1690,-.9294,.3282);const float WIDE=1.12; // Earth: which way it is, and how big it looks
-// what it reflects: low orbit. Earth below, the sun over his shoulder and the Milky Way overhead
+const vec3 SUN=vec3(.5636,.6361,.5269);
+// what it reflects: deep space. The sun over his shoulder, stars, and the Milky Way
 vec3 space(vec3 d){
  d.xz=mat2(cos(M.x),sin(M.x),-sin(M.x),cos(M.x))*d.xz;d.yz=mat2(cos(M.y),sin(M.y),-sin(M.y),cos(M.y))*d.yz;
  vec2 q=d.xy/max(1.+d.z,.08);float far=smoothstep(3.2,1.2,length(q)); // the sky, flattened out. It bunches up at the edges, so fade it there
@@ -39,21 +39,6 @@ vec3 space(vec3 d){
  vec3 c=vec3(.012,.012,.02)+band*far*(vec3(1.25,.98,.8)*pow(dust*1.35,2.4)+vec3(.42,.2,.4)*pow(fbm(q*1.7+9.)*1.3,2.)+vec3(.14,.11,.1));
  c*=1.-.8*band*smoothstep(.42,.62,fbm(q*3.4+20.))*smoothstep(.22,.0,abs(cut)); // dust lanes
  c+=far*(vec3(1.,.95,.86)*stars(q,17.,.82)*1.5+vec3(.8,.88,1.)*stars(q+7.,34.,.7)*(.5+band));
- // Earth
- float a=acos(clamp(dot(d,EARTH),-1.,1.)),x=sin(a)/sin(WIDE);
- vec3 t=normalize(d-EARTH*dot(d,EARTH)),u=normalize(cross(EARTH,vec3(0.,0.,1.))),v=cross(u,EARTH);
- if(a<WIDE){
-  x=min(x,1.);float h=sqrt(1.-x*x);vec3 n=t*x-EARTH*h;vec2 m=vec2(dot(t,u),dot(t,v))*x/(.55+h);
-  float day=smoothstep(-.12,.55,dot(n,SUN));
-  float land=smoothstep(.47,.53,fbm(m*2.3+vec2(1.3,7.7))),cloud=smoothstep(.42,.74,fbm(m*vec2(4.6,6.2)+fbm(m*3.+2.)*2.2+11.));
-  vec3 g=mix(mix(vec3(.01,.1,.42),vec3(.03,.3,.62),fbm(m*5.)),mix(vec3(.05,.2,.1),vec3(.34,.27,.24),smoothstep(.3,.7,fbm(m*7.+3.))),land);
-  g+=vec3(1.,.85,.6)*(1.-land)*pow(max(dot(reflect(-SUN,n),-d),0.),18.)*.9;
-  g=mix(g,vec3(.95,.96,1.),cloud*.88);
-  g=mix(g,vec3(.35,.62,1.),.75*pow(x,9.));
-  c=g*(day*2.1+.02);
- }
- float lit=smoothstep(-.35,.5,dot(t,SUN));
- c+=vec3(.3,.6,1.2)*lit*exp(-max(a-WIDE,0.)*15.)*step(WIDE,a)*1.1+vec3(.7,.9,1.2)*lit*exp(-pow((a-WIDE)*42.,2.))*.9;
  // the sun, with a photographer's glint
  float s=acos(clamp(dot(d,SUN),-1.,1.));vec2 e=q-SUN.xy/(1.+SUN.z);
  c+=vec3(7.,6.4,5.4)*smoothstep(.1,.075,s)+vec3(1.5,1.15,.75)*exp(-s*7.)+vec3(.5,.32,.16)*exp(-s*2.1);
