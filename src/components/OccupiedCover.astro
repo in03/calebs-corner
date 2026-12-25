@@ -1,0 +1,89 @@
+---
+// The lock from the app, plus whoever's behind it. Every round of knocking makes things worse.
+---
+<div class="occ on" aria-hidden="true">
+  <div class="door">
+    <svg viewBox="0 0 320 320">
+      <defs>
+        <linearGradient id="oc-plate" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#43464d" /><stop offset="0.35" stop-color="#2b2d33" /><stop offset="0.7" stop-color="#1c1d21" /><stop offset="1" stop-color="#2f3138" /></linearGradient>
+        <radialGradient id="oc-knob" cx="0.38" cy="0.3" r="0.95"><stop offset="0" stop-color="#6a6f79" /><stop offset="0.5" stop-color="#3a3d44" /><stop offset="0.85" stop-color="#1f2024" /><stop offset="1" stop-color="#2a2c31" /></radialGradient>
+        <clipPath id="oc-arch"><path d="M 53.51 117.43 A 130 130 0 0 1 266.49 117.43 L 227.99 144.39 A 83 83 0 0 0 92.01 144.39 Z" /></clipPath>
+        <path id="oc-arc" d="M 82.18 137.51 A 95 95 0 0 1 237.82 137.51" />
+      </defs>
+      <rect x="10" y="10" width="300" height="300" rx="18" fill="url(#oc-plate)" stroke="#0008" stroke-width="1.5" />
+      <rect x="11.5" y="11.5" width="297" height="297" rx="16.5" fill="none" stroke="#fff3" />
+      {[[45, 45, 20], [275, 45, -15], [45, 275, 35], [275, 275, -25]].map(([x, y, r]) => <g transform={`rotate(${r} ${x} ${y})`}><circle cx={x} cy={y} r="11" fill="url(#oc-knob)" stroke="#0008" /><rect x={x - 9} y={y - 1.9} width="18" height="3.8" rx="1.9" fill="#08080ac0" /></g>)}
+      <path d="M 49.41 114.57 A 135 135 0 0 1 270.59 114.57 L 223.89 147.26 A 78 78 0 0 0 96.11 147.26 Z" fill="#0009" stroke="#fff2" />
+      <g clip-path="url(#oc-arch)">
+        <circle cx="160" cy="192" r="140" fill="#efece3" />
+        <g class="disc" font-family="Helvetica, Arial, sans-serif" font-weight="bold" text-anchor="middle">
+          <text font-size="26" letter-spacing="2.5" fill="#0d8a57"><textPath href="#oc-arc" startOffset="50%">VACANT</textPath></text>
+          <g transform="rotate(-180 160 192)"><text font-size="23" letter-spacing="2" fill="#d93a3a"><textPath href="#oc-arc" startOffset="50%">OCCUPIED</textPath></text></g>
+        </g>
+      </g>
+      <circle cx="160" cy="192" r="66" fill="#000a" stroke="#fff2" />
+      <circle cx="160" cy="192" r="61" fill="url(#oc-plate)" />
+      <g class="turn"><circle cx="160" cy="192" r="56" fill="url(#oc-knob)" stroke="#0008" stroke-width="1.5" /><circle cx="160" cy="192" r="52" fill="none" stroke="#fff2" /><rect x="122" y="183.5" width="76" height="17" rx="8.5" fill="#060608d8" /></g>
+    </svg>
+    <div class="knocks"></div>
+  </div>
+  <div class="who"><p class="said in" data-level="0"><i>[flustered]</i><b>Oh weee! Sorry, in here!</b></p></div>
+</div>
+<style>
+  .occ { position: absolute; inset: 0; display: grid; container-type: size; grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1.1fr); grid-auto-rows: minmax(0, 0.55fr); align-items: center; }
+  .door { position: relative; justify-self: center; width: min(40cqw, 70cqh); aspect-ratio: 1; }
+  svg { display: block; width: 100%; height: 100%; filter: drop-shadow(0 14px 26px #000a); }
+  .disc, .turn { transform-origin: 160px 192px; transition: transform 0.6s cubic-bezier(0.34, 1.3, 0.38, 1); }
+  .on .turn { transform: rotate(90deg); }
+  .on .disc { transform: rotate(180deg); }
+  .knocks { position: absolute; inset: 0; }
+  .knocks :global(span) { position: absolute; font: 750 clamp(17px, 4.2cqw, 34px)/1 var(--display); color: #ff7440; animation: pop 0.75s ease-out both; }
+  @keyframes pop { 0% { opacity: 0; scale: 0.5; } 18% { opacity: 1; scale: 1.15; } 55% { opacity: 1; scale: 1; } 100% { opacity: 0; scale: 1; translate: 0 -14px; } }
+  .who { min-width: 0; padding-right: 7cqw; }
+  .occ .said { position: relative; width: fit-content; max-width: 100%; margin: 0; padding: 0.6em 0.85em 0.7em; border-radius: 0.8em; background: #eceef2; color: #14161a; font-size: clamp(16px, 4cqw, 32px); opacity: 0; scale: 0.7; transform-origin: 0 50%; transition: opacity 0.12s, scale 0.28s cubic-bezier(0.3, 1.9, 0.5, 1); }
+  .said::before { content: ''; position: absolute; right: calc(100% - 2px); top: calc(50% - 9px); border: solid transparent; border-width: 9px 15px 9px 0; border-right-color: #eceef2; }
+  .occ .said.in { opacity: 1; scale: 1; }
+  .said i { display: block; font: 500 0.56em/1.6 var(--mono); color: #585e68; }
+  .said b { display: block; font: 700 1em/1.15 var(--display); letter-spacing: -0.015em; text-wrap: balance; }
+  .said[data-level='1'] b { font-size: 1.2em; }
+  .said[data-level='2'] b { font-size: 1.5em; font-weight: 800; }
+  .said.in[data-level='2'].loud { animation: rattle 0.09s linear 14 alternate; }
+  @keyframes rattle { from { rotate: -1.6deg; translate: -2px 1px; } to { rotate: 1.6deg; translate: 2px -1px; } }
+  @container (max-aspect-ratio: 11/10) {
+    .door { width: min(66cqw, 50cqh); align-self: end; margin-bottom: 1cqh; }
+    .who { padding: 16px 7cqw 0; justify-self: center; align-self: start; text-align: center; }
+    .occ .said { margin-inline: auto; font-size: clamp(18px, 5.6cqw, 28px); transform-origin: 50% 0; }
+    .said::before { right: auto; left: calc(50% - 9px); top: auto; bottom: calc(100% - 2px); border-width: 0 9px 14px; border-color: transparent transparent #eceef2; }
+  }
+  @container (max-aspect-ratio: 11/10) { .occ > * { grid-column: 1 / -1; } }
+</style>
+<script>
+  import { play } from '../play';
+  // [stage direction, line, loud]. The first line of each is how they really answer the door.
+  const people: [string, string, boolean?][][] = [
+    [['flustered', 'Oh weee! Sorry, in here!'], ['yelling', "I'm IN here!"], ['screaming', 'STOP KNOCKING!', true]],
+    [['surfer dude', 'Whoa, hey. Occupied, dude!'], ['chill', 'Give me like, five, yeah?'], ['still chill', 'Duuuuude.']],
+    [['posh', 'Good heavens! I am occupied!'], ['scandalized', 'One moment, please!'], ['composure cracking', 'WOULD YOU MIND?', true]],
+  ];
+  document.querySelectorAll<HTMLElement>('.occ').forEach((el) => {
+    const door = el.querySelector<HTMLElement>('.door')!, knocks = el.querySelector('.knocks')!, said = el.querySelector<HTMLElement>('.said')!, tag = said.querySelector('i')!, line = said.querySelector('b')!;
+    const knock = (i: number, hard: number) => {
+      const s = document.createElement('span'); s.textContent = 'knock';
+      s.style.left = `${[4, 58, 24, 66, 0][i % 5]}%`; s.style.top = `${[-7, 4, 88, 80, 46][i % 5]}%`; s.style.rotate = `${[-9, 8, 5, -7, -12][i % 5]}deg`;
+      s.addEventListener('animationend', () => s.remove()); knocks.append(s);
+      door.animate([{ transform: 'none' }, { transform: `scale(${1 - 0.012 * hard}) rotate(${(i % 2 ? 1 : -1) * 0.7 * hard}deg)` }, { transform: 'none' }], { duration: 130, easing: 'ease-out' });
+    };
+    play(el, async (wait) => {
+      for (const person of people) {
+        said.classList.remove('in', 'loud'); el.classList.remove('on'); await wait(1300);
+        el.classList.add('on'); await wait(1200);
+        for (const [level, [how, words, loud]] of person.entries()) {
+          for (let i = 0; i < [2, 3, 5][level]; i++) { knock(i, level + 1); await wait([260, 190, 125][level]); }
+          said.classList.remove('in', 'loud'); await wait(180);
+          tag.textContent = `[${how}]`; line.textContent = words; said.dataset.level = `${level}`;
+          await wait(level ? 60 : 320); said.classList.add('in'); said.classList.toggle('loud', !!loud); await wait([1900, 1700, 2300][level]);
+        }
+      }
+    });
+  });
+</script>

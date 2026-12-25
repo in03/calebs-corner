@@ -2,7 +2,7 @@
 title: Stress-Scapes
 tagline: Soundscapes for people who put "works well under pressure" on their resume.
 status: 14 hustle-inducing hits, 1 finished-ish
-order: 3
+order: 4
 stack: [AI sound effects, ElevenLabs, Binaural audio, Shepard tones, Realistic gibberish]
 links:
   - { label: Read the manifesto, href: '/writing/stress-scapes' }

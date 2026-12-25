@@ -17,7 +17,7 @@ const log = [...posts, ...notes].sort((a, b) => +b.data.date - +a.data.date);
   <Astronaut />
   <div class="work">
     {projects.map((p, i) => (<>
-      <a class:list={['card', { feature: i === 0 }]} href={`/work/${p.id}`}>
+      <a class:list={['card', { feature: i < 2 }]} href={`/work/${p.id}`}>
         <div class="cover" style={`view-transition-name: cover-${p.id}`}><Cover id={p.id} eager={i === 0} /></div>
         <div class="text">
           <span class="meta">{p.data.status}</span>
@@ -30,7 +30,7 @@ const log = [...posts, ...notes].sort((a, b) => +b.data.date - +a.data.date);
 
   <Satellite>
     <fieldset class="tabs" aria-label="Filter the thinkering">
-      {[['all', 'Everything'], ['essay', 'Long transmissions'], ['note', 'Radio chatter'], ['snippet', 'Snippets']].filter(([v]) => v !== 'note' || notes.length).map(([v, label]) => (
+      {[['all', 'Everything'], ['essay', 'Long transmissions'], ['note', 'Radio chatter'], ['snippet', 'Snippets']].filter(([v]) => v === 'all' || log.some((e) => (e.collection === 'notes' ? 'note' : e.data.kind) === v)).map(([v, label]) => (
         <label><input type="radio" name="f" id={`f-${v}`} checked={v === 'all'} />{label}</label>
       ))}
     </fieldset>

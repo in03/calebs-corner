@@ -27,7 +27,7 @@ const { Content } = await render(p);
   <div class="split">
     <aside class="rail">
       <div><span class="meta">Made of</span><ul>{p.data.stack.map((s) => <li>{s}</li>)}</ul></div>
-      <div class="actions" style="margin:0">{p.data.links.map((l, i) => <a class={i ? 'plain' : 'btn'} href={l.href}>{l.label}</a>)}</div>
+      {p.data.links.length > 0 && <div class="actions" style="margin:0">{p.data.links.map((l, i) => <a class={i ? 'plain' : 'btn'} href={l.href}>{l.label}</a>)}</div>}
     </aside>
     <div class="prose">
       <Content />

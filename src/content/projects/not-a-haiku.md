@@ -2,7 +2,7 @@
 title: Not a Haiku
 tagline: Counts your syllables as you type, so you can have your fingers back.
 status: Due for a revamp
-order: 5
+order: 6
 stack: [Svelte, A very small neural network, A very large dictionary, GitHub Models, Confetti ofc]
 links:
   - { label: Write one, href: 'https://haiku.trevatt.co' }

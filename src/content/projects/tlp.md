@@ -2,7 +2,7 @@
 title: TLP
 tagline: Sends messages by writing them on a shared to-do list, three letters at a time.
 status: It works. Sorry.
-order: 4
+order: 5
 stack: [PeerJS, A to-do list app, TCP (in spirit), Regret]
 links:
   - { label: Open it on its own, href: '/tlp' }
