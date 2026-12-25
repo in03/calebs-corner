@@ -1,6 +1,6 @@
 precision highp float;
 // One lump of rock, six ideas. A and B are the shapes it's turning from and to, M is how far along it is.
-uniform vec2 R;uniform float A,B,M,Y,P,O;
+uniform vec2 R;uniform float A,B,M,Y,P,O,L; // L: 1 on a light page, where the holes need some light in them too
 float h3(vec3 p){p=fract(p*.3183099+vec3(.11,.17,.13));p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
 return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),
@@ -112,6 +112,7 @@ void main(){
  for(int i=0;i<16;i++){float d=map(p+n*.015+K*s).x;sh=min(sh,8.*d/s);s+=clamp(d,.05,.28);if(sh<.02||s>2.2)break;}
  sh=clamp(sh,0.,1.);
  float ao=clamp(.3+.7*map(p+n*.14).x/.14,0.,1.)*clamp(.55+.45*map(p+n*.4).x/.4,0.,1.);
+ sh=mix(sh,.3+.7*sh,L);ao=mix(ao,.62+.38*ao,L);
  float fr=pow(1.-max(dot(n,v),0.),3.);
  vec3 q=p;q.yz=rot(P)*q.yz;q.xz=rot(Y)*q.xz;
  float g=n3(q*3.1+2.)*.6+n3(q*11.)*.4;
@@ -121,8 +122,8 @@ void main(){
  float sp=pow(max(dot(reflect(rd,n),K),0.),60.);
  if(m>2.5&&m<3.5)alb=vec3(1.,.25,.03);
  if(m>3.5)alb=m>4.5?vec3(.8,.78,.72):vec3(.02,.022,.03);
- vec3 col=alb*(dif*sh*vec3(1.,.92,.8)*2.6+mix(vec3(.08,.12,.34),vec3(.4,.44,.56),n.y*.5+.5)*.72)*ao;
- col+=vec3(.25,.45,1.3)*pow(max(dot(n,F),0.),1.5)*.6*ao*(.35+fr);
+ vec3 col=alb*(dif*sh*vec3(1.,.92,.8)*2.6+mix(mix(vec3(.08,.12,.34),vec3(.62,.6,.66),L),mix(vec3(.4,.44,.56),vec3(.95,.94,.92),L),n.y*.5+.5)*.72)*ao;
+ col+=vec3(.25,.45,1.3)*pow(max(dot(n,F),0.),1.5)*mix(.6,.22,L)*ao*(.35+fr);
  if(m>3.5)col+=sp*(m>4.5?.5:1.6);
  if(m>1.5&&m<2.5)col=vec3(.25,1.1,1.5)*(.55+.9*max(dot(n,v),0.))+sp; // robot eyes are always on
  col=(col*(2.51*col+.03))/(col*(2.43*col+.59)+.14);

@@ -82,11 +82,12 @@ const titles = [
     now.classList.add('go', 'on');
   };
 
-  const gl = shader(canvas, frag, ['A', 'B', 'M', 'Y', 'P', 'O']);
+  const gl = shader(canvas, frag, ['A', 'B', 'M', 'Y', 'P', 'O', 'L']);
   if (!gl) rock.hidden = true;
   let was = 0, will = 0, born = 0; // shapes it's turning between, and when it first showed up
   let yaw = REST, start = 0, goal = 0, whip = 0, orbit = 0, tilt = 0, swapped = true, next = performance.now() + (plain ? 1600 : HOLD);
-  const still1 = () => { gl?.draw(at + 1, at + 1, 0, REST, 0.2, 1); canvas.classList.add('up'); };
+  const bright = matchMedia('(prefers-color-scheme: light)'), light = () => +((document.documentElement.dataset.theme ?? (bright.matches ? 'light' : 'dark')) === 'light');
+  const still1 = () => { gl?.draw(at + 1, at + 1, 0, REST, 0.2, 1, light()); canvas.classList.add('up'); };
   const turn = () => {
     if (whip) return;
     if (still.matches || !gl) { swap(); still1(); next = performance.now() + HOLD; return; }
@@ -94,19 +95,22 @@ const titles = [
     goal = (Math.floor((yaw - REST) / (Math.PI * 2)) + 2) * Math.PI * 2 + REST; // at least one full spin, then face the front
   };
   if (gl) {
-    if (still.matches) { still1(); addEventListener('resize', still1); }
+    if (still.matches) { still1(); addEventListener('resize', still1); new MutationObserver(still1).observe(document.documentElement, { attributeFilter: ['data-theme'] }); }
     else gl.loop(hero, (ms, gap) => {
       if (!born) { born = ms; if (plain) next = performance.now() + 2300; }
       const t = whip ? (ms - whip) / WHIP : 0;
       if (whip) {
-        yaw = start + (goal - start) * (1 - Math.pow(1 - Math.min(1, ease(t) * 0.45 + Math.min(t, 1) * 0.55), 2.2));
+        // sets off from the slow drift and settles back into it at the same speed, so there's no bump at either end
+        const u = Math.min(t, 1), drift = (DRIFT * WHIP) / 1000;
+        yaw = start + drift * u + (goal - start - drift) * (1 - Math.pow(1 - u, 3) * (1 + 3 * u));
         if (!swapped && t > 0.16) { swapped = true; swap(); }
         if (t >= 1) { whip = 0; yaw = goal; next = ms + HOLD; }
       } else if (!paused) yaw += (gap / 1000) * (DRIFT + (plain ? 5 * Math.pow(Math.max(0, 1 - (ms - born) / 2000), 2) : 0));
-      if (!paused || whip) orbit += (gap / 1000) * (whip ? 1.6 : 0.5);
+      const swell = whip ? Math.pow(Math.sin(Math.min(t, 1) * Math.PI), 2) : 0; // up and back down, starting and ending at a standstill
+      if (!paused || whip) orbit += (gap / 1000) * (0.5 + swell * 1.6);
       const m = whip ? ease((t - 0.08) / 0.4) : 0;
       tilt += (pointer - tilt) * 0.08;
-      gl.draw(whip ? was : plain ? 0 : at + 1, whip ? will : plain ? 0 : at + 1, m, yaw, 0.2 + tilt + (whip ? Math.sin(Math.min(t, 1) * Math.PI) * 0.35 : 0), orbit);
+      gl.draw(whip ? was : plain ? 0 : at + 1, whip ? will : plain ? 0 : at + 1, m, yaw, 0.2 + tilt + swell * 0.35, orbit, light());
       canvas.classList.add('up');
     });
   }

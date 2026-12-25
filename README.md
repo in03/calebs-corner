@@ -4,16 +4,7 @@ My little corner of the internet, at [calebtrevatt.com](https://calebtrevatt.com
 
 ## Writing something
 
-- **Radio chatter** (short notes): add a Markdown file to `src/content/notes`
-
-  ```md
-  ---
-  date: 2026-12-25
-  topic: Stray thought
-  ---
-  Half an opinion.
-  ```
-
+- **Radio chatter** (short notes): add a text file to `src/content/notes`, named after the date and time, like `2026-12-26-091500.md`. Just write in it. The first hashtag becomes the topic.
 - **Long transmissions** (posts): add a folder with an `index.md` to `src/content/posts`
 - **Things** (projects): `src/content/projects`
 

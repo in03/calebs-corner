@@ -8,7 +8,7 @@ const posts = defineCollection({
 });
 const notes = defineCollection({
   loader: glob({ pattern: '*.md', base: './src/content/notes' }),
-  schema: z.object({ date: z.coerce.date(), topic: z.string(), sample: z.boolean().default(false) }),
+  schema: z.object({ date: z.coerce.date().optional(), topic: z.string().optional() }), // plain text is fine too: see noteInfo in lib.ts
 });
 const projects = defineCollection({
   loader: glob({ pattern: '*.md', base: './src/content/projects' }),

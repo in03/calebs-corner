@@ -1,5 +1,20 @@
 ---
 const examples = {
+  Loops: `sangas is esky: bloody snag, bloody egg, bloody lamington.
+
+scoffin the tasty morsel from sangas!
+  Crikey! the_tasty_morsel
+who's full?
+
+oi "flamin three" is 5, because "three" has five letters
+every beer in flamin three:
+  if beer tops 3,
+    Crikey! bloody yeah nah, I'm driving mate
+  otherwise,
+    Crikey! beer
+  make tracks.
+`,
+  Tuckshop: "menu is tuckshop: pies is 5, sauce is bloody free mate, lamington is flamin ripper.\n\ndealin from menu!\n  Crikey! item\n  Crikey! price\nwho's full?\n",
   "G'day": 'name is bloody Bruce mate\ncount is 42\nlength is flamin ripper\n\nCrikey! "gday"\nCrikey! name\nCrikey! count\nCrikey! length',
   Functions: 'greet on the barbie:\n  Crikey! bloody gday mate\n  serve yeah\nfair go.\n\ngreet\n\nadd on the barbie with a, b:\n  serve a plus b\nfair go.\n\nresult is howbout add with 5, 3\nCrikey! result\n',
   Cactus: 'prep barbie\n  Crikey! oops',
@@ -7,9 +22,9 @@ const examples = {
 ---
 <div class="panel playground">
   <div class="filters">{Object.entries(examples).map(([name, src]) => <button type="button" class="btn ghost small" data-src={src}>{name}</button>)}</div>
-  <textarea spellcheck="false" autocapitalize="off" rows="9" aria-label="SlangLang code">{examples["G'day"]}</textarea>
+  <textarea spellcheck="false" autocapitalize="off" rows="15" aria-label="SlangLang code">{examples.Loops}</textarea>
   <button type="button" class="btn run">Have a crack</button>
-  <pre class="out" aria-live="polite">Output goes here. Probably.</pre>
+  <pre class="out" aria-live="polite">Output goes here. Hopefully</pre>
   <details><summary>What it turned that into</summary><pre class="js"></pre></details>
 </div>
 <style>

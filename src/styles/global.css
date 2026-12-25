@@ -72,10 +72,9 @@ footer.site nav{display:flex;gap:18px}
 .log li{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px 24px;padding-block:22px;border-bottom:1px solid var(--line)}
 .log h3{font-size:27px}.log h3 a{text-decoration:none}
 .log p{margin:6px 0 0;color:var(--muted)}
-.log .note p{color:var(--ink);font-size:18px;margin:0}
+.log .note p{color:var(--ink);font-size:18px;margin:0;white-space:pre-line;overflow-wrap:anywhere}.log .note p+p{margin-top:.7em}
 .log .note>div{background:var(--surface);border:1px solid var(--line);border-radius:4px 16px 16px 16px;padding:14px 18px;justify-self:start}
 .log .snippet h3{font-size:20px}
-.tag{display:inline-block;font:600 11px var(--mono);border:1px dashed var(--muted);color:var(--muted);border-radius:6px;padding:0 6px}
 main:has(#f-essay:checked) .log li:not(.essay),main:has(#f-note:checked) .log li:not(.note),main:has(#f-snippet:checked) .log li:not(.snippet){display:none}
 
 main:has(.corner)+footer.site{margin-top:0}

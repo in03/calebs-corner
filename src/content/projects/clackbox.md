@@ -1,6 +1,6 @@
 ---
 title: Clackbox
-tagline: A Soviet telegraph key with Wi-Fi. Type and it taps, tap and it types.
+tagline: A Soviet telegraph key with Wi-Fi. It taps out your typing and types out your tapping.
 status: Has a goat mode
 order: 1
 stack: [Raspberry Pi Pico W, MicroPython, Solenoid, 3D printed box, One (1) Soviet telegraph key]

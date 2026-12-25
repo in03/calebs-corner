@@ -16,6 +16,7 @@ const { eager = false } = Astro.props;
   .f1b :global(img) { display: none; }
   .flat :global(img) { display: block; position: absolute; inset: 0; }
   .flat canvas, .flat span { display: none; }
+  :global(.card) span { display: none; } /* just the project page gets the caption */
   span { position: absolute; left: 16px; bottom: 12px; color: #9aa1ac; pointer-events: none; }
 </style>
 <script>

@@ -6,10 +6,10 @@ import Astronaut from '../components/Astronaut.astro';
 import Satellite from '../components/Satellite.astro';
 import Corner from '../components/Corner.astro';
 import Cover from '../components/Cover.astro';
-import { day, iso } from '../lib';
+import { day, iso, noteInfo } from '../lib';
 const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
 const posts = await getCollection('posts');
-const notes = await Promise.all((await getCollection('notes')).map(async (n) => ({ ...n, Content: (await render(n)).Content })));
+const notes = await Promise.all((await getCollection('notes')).map(async (n) => ({ ...n, data: { ...n.data, ...noteInfo(n) }, Content: (await render(n)).Content })));
 const log = [...posts, ...notes].sort((a, b) => +b.data.date - +a.data.date);
 ---
 <Base>
@@ -38,7 +38,7 @@ const log = [...posts, ...notes].sort((a, b) => +b.data.date - +a.data.date);
   <ul class="log">
     {log.map((e) => e.collection === 'notes' ? (
       <li class="note">
-        <span class="meta"><time datetime={iso(e.data.date)}>{day(e.data.date)}</time><br />{e.data.topic}{' '}{e.data.sample && <span class="tag">sample</span>}</span>
+        <span class="meta"><time datetime={iso(e.data.date)}>{day(e.data.date)}</time><br />{e.data.topic}</span>
         <div><e.Content /></div>
       </li>
     ) : (
