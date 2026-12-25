@@ -8,7 +8,8 @@ const posts = defineCollection({
 });
 const notes = defineCollection({
   loader: glob({ pattern: '*.md', base: './src/content/notes', generateId: ({ entry }) => entry.replace(/\.md$/, '') }),
-  schema: z.object({ date: z.coerce.date().optional(), topic: z.string().optional() }), // plain text is fine too: see noteInfo in lib.ts
+  // plain text is fine too: see noteInfo in lib.ts. Obsidian leaves empty properties behind, so those count as missing
+  schema: z.object({ date: z.preprocess((v) => v || undefined, z.coerce.date().optional()), topic: z.string().nullish().transform((v) => v || undefined), description: z.string().nullish().transform((v) => v || undefined) }),
 });
 const projects = defineCollection({
   loader: glob({ pattern: '*.md', base: './src/content/projects' }),

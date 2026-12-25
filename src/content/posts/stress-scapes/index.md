@@ -92,7 +92,7 @@ For a long time this album was a pipe dream. Then AI got weird enough to help. E
 
 - **Sound effects that are a bit off.** The sirens, flames and office chatter come from [ElevenLabs](https://elevenlabs.io/). They're good, which is a problem. Adding "but just a bit off..." to every prompt gets you something that leaves you feeling slightly unsafe.
 
-- **Well-disguised Shepard tones.** The sonic equivalent of stairs that never stop climbing. The tension builds and builds and never goes anywhere, like a meeting.
+- **Well-disguised Shepard tones.** The sonic equivalent of stairs that never stop climbing. The tension builds and builds and never goes anywhere, like a bad meeting.
 
 - **Hyper-precise binaural audio.** This puts the stress where it belongs, right behind you. Headphones required.
 

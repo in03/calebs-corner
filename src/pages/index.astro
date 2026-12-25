@@ -7,9 +7,10 @@ import Satellite from '../components/Satellite.astro';
 import Corner from '../components/Corner.astro';
 import Cover from '../components/Cover.astro';
 import { day, iso, noteInfo } from '../lib';
+import { getPosts, getNotes } from '../posts';
 const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
-const posts = await getCollection('posts');
-const notes = await Promise.all((await getCollection('notes')).map(async (n) => ({ ...n, data: { ...n.data, ...noteInfo(n) }, Content: (await render(n)).Content })));
+const posts = await getPosts();
+const notes = await Promise.all((await getNotes()).map(async (n) => ({ ...n, data: { ...n.data, ...noteInfo(n) }, Content: (await render(n)).Content })));
 const log = [...posts, ...notes].sort((a, b) => +b.data.date - +a.data.date);
 ---
 <Base>
@@ -46,7 +47,7 @@ const log = [...posts, ...notes].sort((a, b) => +b.data.date - +a.data.date);
         <span class="meta"><time datetime={iso(e.data.date)}>{day(e.data.date)}</time><br />{e.data.kind === 'essay' ? 'Long transmission' : 'Snippet'}</span>
         <div>
           <h3><a href={`/writing/${e.id}`} style={`view-transition-name: title-${e.id}`}>{e.data.title}</a></h3>
-          {e.data.kind === 'essay' && <p>{e.data.description}</p>}
+          {e.data.kind === 'essay' && e.data.description && <p>{e.data.description}</p>}
         </div>
       </li>
     ))}
