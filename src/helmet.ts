@@ -20,11 +20,11 @@ export function helmet(canvas: HTMLCanvasElement, shell: TexImageSource, hole: T
     g.uniform1i(g.getUniformLocation(pr, 'SI'[i]), i);
   }
   const [R, T, N, M] = ['R', 'T', 'N', 'M'].map((n) => g.getUniformLocation(pr, n));
-  // visor: 0 shut, 1 up. Eyebrows: 0 where they were, 1 raised. Room: how far round the reflection has moved, in radians
-  return (visor: number, left = 0, right = 0, room = [0, 0]) => {
+  // visor: 0 shut, 1 up. Eyebrows: 0 where they were, 1 raised. View: how far round the reflection has moved, in radians
+  return (visor: number, left = 0, right = 0, view = [0, 0]) => {
     const s = Math.min(devicePixelRatio || 1, 2, W / (canvas.clientWidth || W)), w = Math.round(canvas.clientWidth * s), h = Math.round((w * H) / W);
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; g.viewport(0, 0, w, h); }
-    g.uniform2f(R, w, h); g.uniform1f(T, visor); g.uniform2f(N, left, right); g.uniform2f(M, room[0], room[1]);
+    g.uniform2f(R, w, h); g.uniform1f(T, visor); g.uniform2f(N, left, right); g.uniform2f(M, view[0], view[1]);
     g.drawArrays(g.TRIANGLES, 0, 3);
   };
 }

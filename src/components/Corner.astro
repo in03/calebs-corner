@@ -56,11 +56,11 @@
     let raf = 0, wiggle = -1e9, timer = 0, open = false;
     // two quick goes, with the second eyebrow a moment behind the first
     const brow = (t: number) => { const s = (t - wiggle) / 860; return s <= 0 || s >= 1 ? 0 : Math.pow(Math.sin(Math.PI * 2 * s), 2); };
-    // the room in the visor's reflection shifts a little with the pointer and the scroll
-    let mouse = [0, 0]; const room = [0, 0];
+    // the view in the visor's reflection shifts a little with the pointer and the scroll
+    let mouse = [0, 0]; const view = [0, 0];
     const drift = () => {
       const b = me.getBoundingClientRect(), to = [mouse[0] * 0.5, mouse[1] * 0.2 + ((b.top + b.height / 2) / innerHeight - 0.5) * 0.35];
-      let far = 0; for (const i of [0, 1]) { const d = to[i] - room[i]; room[i] += d * 0.12; far += Math.abs(d); }
+      let far = 0; for (const i of [0, 1]) { const d = to[i] - view[i]; view[i] += d * 0.12; far += Math.abs(d); }
       return far > 0.004 && b.bottom > 0 && b.top < innerHeight;
     };
     addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; mouse = [e.clientX / innerWidth - 0.5, e.clientY / innerHeight - 0.5]; if (slide.to()) wake(); }, { passive: true });
@@ -68,7 +68,7 @@
       const t = performance.now(), s = slide.now(t);
       canvas.style.transform = `translateX(${((1 - s) * 130).toFixed(1)}%) rotate(${((1 - s) * 26).toFixed(1)}deg)`;
       const moving = drift();
-      draw(visor.now(t), brow(t), brow(t - 70), room);
+      draw(visor.now(t), brow(t), brow(t - 70), view);
       raf = moving || t < Math.max(slide.end(), visor.end(), wiggle + 1000) ? requestAnimationFrame(frame) : 0;
     };
     const wake = () => { if (!raf) raf = requestAnimationFrame(frame); };

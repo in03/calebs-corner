@@ -26,21 +26,38 @@ float inside(vec3 l,float turn){
  float c=clamp(l.x,-0.926,0.617),r=B*sqrt(1.-c*c),e=(((((((3.7787*c+4.6558)*c-0.3965)*c-2.1151)*c-0.2071)*c+0.1114)*c+0.0242)*c-1.0879),k=((((((26.4510*c+27.9345)*c-1.9826)*c-8.4602)*c-0.6213)*c+0.2229)*c+0.0242);
  float over=max(l.x-c,0.);e+=over*1.3;if(over>0.)k=1.3; // round the far side it climbs, up under the brow
  return (q-e)*r/sqrt(1.+pow(k*r/A,2.));}
-float win(vec2 p,vec2 c,vec2 s,float f){vec2 d=abs(p-c)-s;return smoothstep(f,-f,max(d.x,d.y));}
-// the room it reflects: a big window, a strip light either side, and a floor
-vec3 room(vec3 d){
+float fbm(vec2 p){float a=n2(p)*.5;p=mat2(1.6,1.2,-1.2,1.6)*p+3.1;a+=n2(p)*.25;p=mat2(1.6,1.2,-1.2,1.6)*p+1.7;a+=n2(p)*.125;p=mat2(1.6,1.2,-1.2,1.6)*p+5.3;return a+n2(p)*.0625;}
+float stars(vec2 q,float size,float few){
+ vec2 g=q*size,i=floor(g),f=fract(g)-.5,o=vec2(h2(i+3.),h2(i+11.))-.5;float b=h2(i+27.);
+ return smoothstep(few,1.,b)*smoothstep(.16,.02,length(f-o*.6));}
+const vec3 SUN=vec3(.5636,.6361,.5269),EARTH=vec3(.1690,-.9294,.3282);const float WIDE=1.12; // Earth: which way it is, and how big it looks
+// what it reflects: low orbit. Earth below, the sun over his shoulder and the Milky Way overhead
+vec3 space(vec3 d){
  d.xz=mat2(cos(M.x),sin(M.x),-sin(M.x),cos(M.x))*d.xz;d.yz=mat2(cos(M.y),sin(M.y),-sin(M.y),cos(M.y))*d.yz;
- vec2 p=vec2(atan(d.x,d.z),asin(clamp(d.y,-1.,1.)));float up=smoothstep(1.3,.75,abs(p.y));
- // dark walls, a warm floor, a lighter ceiling and a doorway straight ahead
- vec3 c=vec3(.055,.045,.04)+vec3(.2,.17,.13)*smoothstep(.25,1.3,p.y)+vec3(.34,.25,.15)*smoothstep(-.22,-.95,p.y);
- c+=vec3(.12,.09,.06)*exp(-pow((p.y+.24)*9.,2.));
- c*=1.-.6*win(p,vec2(-.06,-.04),vec2(.1,.2),.05);
- c+=vec3(.05,.045,.04)*win(p,vec2(-.42,.06),vec2(.1,.34),.09);
- vec2 w=p-vec2(.66,.62);w.x+=w.y*.2;
- float f=win(w,vec2(0.),vec2(.34,.36),.03)*(1.-.75*win(w,vec2(.02,0.),vec2(.011,.5),.012))*(1.-.75*win(w,vec2(0.,.03),vec2(.5,.011),.012));
- c+=vec3(4.6,4.2,3.6)*f*(.7+.3*smoothstep(-.4,.4,w.y))+vec3(.62,.5,.36)*exp(-dot(w,w)*2.6);
- c+=up*(vec3(1.9,2.05,2.)*win(p,vec2(1.52,.3),vec2(.12,.7),.1)+vec3(.3,.3,.28)*exp(-pow((p.x-1.52)*2.6,2.)));
- c+=up*(vec3(3.6,2.5,1.3)*win(p,vec2(-1.02,.08),vec2(.1,.5),.14)+vec3(.45,.3,.16)*exp(-pow((p.x+1.02)*3.,2.)));
+ vec2 q=d.xy/max(1.+d.z,.08);float far=smoothstep(3.2,1.2,length(q)); // the sky, flattened out. It bunches up at the edges, so fade it there
+ float cut=(q.x*.8+q.y*.6-.86)+.12*sin(q.y*2.),band=exp(-cut*cut*13.),dust=fbm(q*2.6+4.);
+ vec3 c=vec3(.012,.012,.02)+band*far*(vec3(1.25,.98,.8)*pow(dust*1.35,2.4)+vec3(.42,.2,.4)*pow(fbm(q*1.7+9.)*1.3,2.)+vec3(.14,.11,.1));
+ c*=1.-.8*band*smoothstep(.42,.62,fbm(q*3.4+20.))*smoothstep(.22,.0,abs(cut)); // dust lanes
+ c+=far*(vec3(1.,.95,.86)*stars(q,17.,.82)*1.5+vec3(.8,.88,1.)*stars(q+7.,34.,.7)*(.5+band));
+ // Earth
+ float a=acos(clamp(dot(d,EARTH),-1.,1.)),x=sin(a)/sin(WIDE);
+ vec3 t=normalize(d-EARTH*dot(d,EARTH)),u=normalize(cross(EARTH,vec3(0.,0.,1.))),v=cross(u,EARTH);
+ if(a<WIDE){
+  x=min(x,1.);float h=sqrt(1.-x*x);vec3 n=t*x-EARTH*h;vec2 m=vec2(dot(t,u),dot(t,v))*x/(.55+h);
+  float day=smoothstep(-.12,.55,dot(n,SUN));
+  float land=smoothstep(.47,.53,fbm(m*2.3+vec2(1.3,7.7))),cloud=smoothstep(.42,.74,fbm(m*vec2(4.6,6.2)+fbm(m*3.+2.)*2.2+11.));
+  vec3 g=mix(mix(vec3(.01,.1,.42),vec3(.03,.3,.62),fbm(m*5.)),mix(vec3(.05,.2,.1),vec3(.34,.27,.24),smoothstep(.3,.7,fbm(m*7.+3.))),land);
+  g+=vec3(1.,.85,.6)*(1.-land)*pow(max(dot(reflect(-SUN,n),-d),0.),18.)*.9;
+  g=mix(g,vec3(.95,.96,1.),cloud*.88);
+  g=mix(g,vec3(.35,.62,1.),.75*pow(x,9.));
+  c=g*(day*2.1+.02);
+ }
+ float lit=smoothstep(-.35,.5,dot(t,SUN));
+ c+=vec3(.3,.6,1.2)*lit*exp(-max(a-WIDE,0.)*15.)*step(WIDE,a)*1.1+vec3(.7,.9,1.2)*lit*exp(-pow((a-WIDE)*42.,2.))*.9;
+ // the sun, with a photographer's glint
+ float s=acos(clamp(dot(d,SUN),-1.,1.));vec2 e=q-SUN.xy/(1.+SUN.z);
+ c+=vec3(7.,6.4,5.4)*smoothstep(.1,.075,s)+vec3(1.5,1.15,.75)*exp(-s*7.)+vec3(.5,.32,.16)*exp(-s*2.1);
+ e=mat2(.94,.34,-.34,.94)*e;c+=vec3(1.6,1.35,1.)*(exp(-abs(e.x)*70.-abs(e.y)*5.)+exp(-abs(e.y)*70.-abs(e.x)*5.));
  return c;}
 void main(){
  vec2 p=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y)*933./R.x;float px=933./R.x,turn=T*LIFT;
@@ -62,7 +79,8 @@ void main(){
    float away=1.-clamp(g.z,0.,1.),fr=.8+.2*pow(away,3.);
    vec3 gold=mix(vec3(1.,.7,.31),vec3(1.,.9,.72),pow(away,4.));
    float worn=.93+.07*n2(loc*vec2(9.,60.))+.05*n2(loc*vec2(70.,6.));
-   vec3 c=room(r)*gold*fr*worn+vec3(.045,.024,.007);
+   vec3 c=space(r)*mix(gold,vec3(1.),.42)*fr*worn;
+   c+=gold*gold*(.05+.2*smoothstep(.75,-.35,g.x+g.y*.35)+.1*pow(away,1.5)+.55*exp(-pow((away-.5)*7.5,2.))*smoothstep(.3,.85,g.x)*smoothstep(.75,.2,abs(g.y+.05))+.5*exp(-pow((away-.17)*16.,2.))*smoothstep(-.3,-.5,g.x)*smoothstep(.55,.1,abs(g.y-.05))); // the coating itself, catching light off the helmet
    c=1.-exp(-c*1.25);
    c+=vec3(.3,.34,.36)*pow(away,4.); // a little light creeping round the outline
    vec3 face=c*(.4+.6*smoothstep(0.,16.,d));
