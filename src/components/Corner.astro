@@ -31,7 +31,7 @@
 </style>
 <script>
   import { helmet, W, H } from '../helmet';
-  import { still, ease } from '../gl';
+  import { still, ease, burned } from '../gl';
   const band = document.querySelector<HTMLElement>('.corner')!, me = band.querySelector<HTMLButtonElement>('.me')!, canvas = me.querySelector('canvas')!;
   const load = (src: string) => { const i = new Image(); i.src = src; return i.decode().then(() => i); };
 
@@ -45,7 +45,7 @@
   const flick = (t: number) => (t < 0.72 ? ease(t / 0.72) : 1 - 0.05 * Math.sin((Math.PI * (t - 0.72)) / 0.28)); // hits the stop and bounces
 
   async function start() {
-    const sheet = await load('/media/helmet.webp'), draw = helmet(canvas, sheet);
+    const sheet = await load('/media/helmet.webp'), draw = burned() ? null : helmet(canvas, sheet);
     if (!draw) { // no WebGL: just say hello
       canvas.style.transform = 'none'; band.classList.add('in');
       const d = canvas.getContext('2d'), k = sheet.width / 1583, cut = (x: number, y: number, w: number, h: number, X: number, Y: number) => d?.drawImage(sheet, x * k, y * k, w * k, h * k, X, Y, w, h);

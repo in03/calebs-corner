@@ -2,7 +2,7 @@
 // The astronaut's opposite number. Drifts in from the left while the heading budges over.
 ---
 <section class="tune" id="thinkering">
-  <button type="button" class="sat" aria-label="Whack the satellite" hidden><canvas></canvas></button>
+  <button type="button" class="sat" aria-label="Whack the satellite" hidden><canvas class="art"></canvas><img class="art" alt="" hidden /></button>
   <div class="talk">
     <h2>Thinkering</h2>
     <p class="quip" aria-live="polite">In space, no one can hear you overthink.</p>
@@ -15,35 +15,44 @@
   h2 { font-size: min(9.6vw, 126px); font-weight: 750; line-height: 0.98; letter-spacing: -0.035em; font-stretch: calc(100% - var(--p) * 25%); white-space: nowrap; }
   .quip { margin: 16px 0 26px; font-size: 21px; color: var(--muted); }
   .sat { position: absolute; left: max(-90px, calc(50vw - 760px)); top: 0; width: clamp(300px, 46vw, 600px); padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
-  canvas { display: block; width: 100%; aspect-ratio: 1.2; transform: translateX(-115%); will-change: transform; }
+  .art { display: block; width: 100%; aspect-ratio: 1.2; transform: translateX(-115%); will-change: transform; }
+  .art[hidden] { display: none; }
+  .flat .art { transform: translateX(-115%) rotate(-24deg); transition: transform 0.9s cubic-bezier(0.2, 0.9, 0.25, 1); }
+  .flat h2 { transition: font-stretch 0.9s cubic-bezier(0.2, 0.9, 0.25, 1); }
+  .flat.in { --p: 1; }
+  .flat.in .art { transform: none; }
   @media (max-width: 860px) { .tune { margin-top: 64px; padding-top: 250px; padding-bottom: 24px; } .talk { margin-left: 0; } h2 { font-size: min(17vw, 100px); } .sat { left: -56px; top: 0; width: min(86vw, 400px); } }
 </style>
 <script>
   import frag from '../shaders/satellite.frag?raw';
-  import { shader, still, clamp } from '../gl';
+  import { scene, picture, still, clamp } from '../gl';
   const band = document.querySelector<HTMLElement>('.tune')!, sat = band.querySelector<HTMLButtonElement>('.sat')!;
   const canvas = sat.querySelector('canvas')!, quip = band.querySelector('.quip')!;
   const quips = ['That fixed it.', "Percussive maintenance. It's a real thing.", 'Do you know what those cost?', 'Now it only gets Triple J.', quip.textContent!];
-  const gl = shader(canvas, frag, ['T', 'Y']);
-  if (gl) {
+  let hits = 0, kick = (_: number) => {};
+  sat.addEventListener('click', () => { quip.textContent = quips[hits++ % quips.length]; kick(5); });
+  band.addEventListener('change', () => kick(2.6)); // changing the filter gives it a nudge, like finding a station
+  scene(band, canvas, frag, ['T', 'Y'], 320000, (live) => {
     sat.hidden = false;
-    let p = 0, yaw = 0.2, spin = 0, hits = 0;
+    let p = 0, yaw = 0.2, spin = 0;
     const pose = (e: number, lift: number) => {
       canvas.style.transform = `translate(${((e - 1) * 115).toFixed(1)}%,${lift.toFixed(1)}px) rotate(${((e - 1) * 24).toFixed(1)}deg)`;
       band.style.setProperty('--p', e.toFixed(3));
     };
-    const kick = (n: number) => { spin = Math.min(7, spin + n); };
-    sat.addEventListener('click', () => { quip.textContent = quips[hits++ % quips.length]; kick(5); });
-    band.addEventListener('change', () => kick(2.6)); // changing the filter gives it a nudge, like finding a station
-    if (still.matches) { const once = () => { pose(1, 0); gl.draw(0.5, 0.2); }; once(); addEventListener('resize', once); }
-    else gl.loop(band, (ms, gap) => {
+    kick = (n) => { spin = Math.min(7, spin + n); };
+    live.loop((ms, gap) => {
       const vh = innerHeight, r = band.getBoundingClientRect();
       p += (clamp((vh * 0.85 - r.top) / (vh * 0.4)) - p) * 0.13;
       const e = 1 - Math.pow(1 - p, 3), off = (r.top + r.height / 2 - vh / 2) / vh;
       spin *= Math.pow(0.35, gap / 1000);
       yaw += (gap / 1000) * (0.32 + spin);
       pose(e, clamp(off * 90, -55, 55));
-      if (p > 0.02) gl.draw(ms / 1000, yaw + (1 - e) * 2);
+      if (p > 0.02) live.draw(ms / 1000, yaw + (1 - e) * 2);
     });
-  }
+  }, () => {
+    const pic = picture(canvas, '/media/stills/satellite.webp');
+    band.style.removeProperty('--p'); band.classList.add('flat'); sat.hidden = false;
+    kick = (n) => { if (!still.matches) pic.animate([{ rotate: '0deg' }, { rotate: `${n * 5}deg` }, { rotate: `${n * -2.4}deg` }, { rotate: `${n}deg` }, { rotate: '0deg' }], { duration: 900, easing: 'ease-out' }); };
+    new IntersectionObserver(([e]) => { band.classList.toggle('in', still.matches || e.isIntersecting || e.boundingClientRect.top < 0); }, { rootMargin: '0px 0px -25%' }).observe(band);
+  });
 </script>

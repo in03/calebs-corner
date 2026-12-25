@@ -1,5 +1,5 @@
 // A very small renderer for the Clackbox model: flat shading, printed-part edges, straight-on projection.
-import { still, ease } from './gl';
+import { still, ease, burned } from './gl';
 
 // colour (from the F1b viewer) and how far each part travels, in mm, when fully apart
 const PARTS: Record<string, [string, number]> = {
@@ -21,6 +21,7 @@ void main(){if(L>.5){gl_FragColor=K;return;}vec3 n=normalize(cross(dFdx(v),dFdy(
 float l=.4+.18*(n.y*.5+.5)+.56*max(dot(n,normalize(vec3(.35,.55,.75))),0.);gl_FragColor=vec4(K.rgb*l,1.);}`;
 
 export async function box(el: HTMLElement) {
+  if (burned()) throw new Error('not on this machine');
   const canvas = el.querySelector('canvas')!;
   const g = canvas.getContext('webgl', { premultipliedAlpha: true, antialias: true });
   if (!g || !g.getExtension('OES_standard_derivatives')) throw new Error('no WebGL');

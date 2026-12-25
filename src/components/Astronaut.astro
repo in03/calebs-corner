@@ -4,7 +4,7 @@
 <section class="band" id="things">
   <h2><span>Things I've made,</span><span>for some reason.</span></h2>
   <p class="meta quip">(Ignore him. He came with the house.)</p>
-  <button type="button" class="crew" aria-label="Poke the astronaut" hidden><canvas></canvas></button>
+  <button type="button" class="crew" aria-label="Poke the astronaut" hidden><canvas class="art"></canvas><img class="art" alt="" hidden /></button>
 </section>
 <style>
   .band { --p: 0; position: relative; margin-inline: calc(50% - 50vw); padding: 72px max(20px, calc(50vw - 540px)) 56px; overflow-x: clip; }
@@ -13,73 +13,46 @@
   h2 span + span { color: var(--accent-ink); }
   .quip { margin: 22px 0 0; min-height: 1.5em; transition: opacity 0.2s; }
   .crew { position: absolute; z-index: 0; right: -125px; top: -10px; width: clamp(190px, 38vw, 430px); padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
-  canvas { display: block; width: 100%; aspect-ratio: 0.84; transform: translateX(130%); will-change: transform; }
+  .art { display: block; width: 100%; aspect-ratio: 0.84; transform: translateX(130%); will-change: transform; }
+  .art[hidden] { display: none; }
+  .flat .art { transform: translateX(130%) rotate(12deg) scaleX(-1); transition: transform 0.9s cubic-bezier(0.2, 0.9, 0.25, 1); }
+  .flat h2 { transition: font-stretch 0.9s cubic-bezier(0.2, 0.9, 0.25, 1); }
+  .flat.in { --p: 1; }
+  .flat.in .art { transform: rotate(-18deg) scaleX(-1); }
   @media (max-width: 860px) { .band { padding-top: 150px; padding-bottom: 40px; } .crew { right: -74px; top: 16px; width: 56vw; max-width: 330px; } }
 </style>
 <script>
   import frag from '../shaders/astronaut.frag?raw';
-  const band = document.querySelector<HTMLElement>('.band')!;
-  const crew = band.querySelector<HTMLButtonElement>('.crew')!;
-  const canvas = crew.querySelector('canvas')!;
-  const quip = band.querySelector<HTMLElement>('.quip')!;
-  const gl = canvas.getContext('webgl', { premultipliedAlpha: true });
-
-  const program = (g: WebGLRenderingContext) => {
-    const pr = g.createProgram()!;
-    for (const [type, src] of [[g.VERTEX_SHADER, 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'], [g.FRAGMENT_SHADER, frag]] as const) {
-      const s = g.createShader(type)!; g.shaderSource(s, src); g.compileShader(s); g.attachShader(pr, s);
-    }
-    g.linkProgram(pr);
-    return g.getProgramParameter(pr, g.LINK_STATUS) ? pr : null;
-  };
-  const start = (g: WebGLRenderingContext) => {
-    const pr = program(g); if (!pr) return;
+  import { scene, picture, still, clamp } from '../gl';
+  const band = document.querySelector<HTMLElement>('.band')!, crew = band.querySelector<HTMLButtonElement>('.crew')!;
+  const canvas = crew.querySelector('canvas')!, quip = band.querySelector<HTMLElement>('.quip')!;
+  const quips = ["(He's shy.)", '(Please stop poking the astronaut.)', "(Well now you've upset him.)", '(He has a family, you know.)', '(Ignore him. He came with the house.)'];
+  let pokes = 0, hideUntil = 0, mouse = 0;
+  crew.addEventListener('click', () => {
+    quip.textContent = quips[pokes++ % quips.length];
+    if (still.matches) return;
+    hideUntil = performance.now() + 1100;
+    if (band.classList.contains('flat')) { band.classList.remove('in'); setTimeout(() => band.classList.add('in'), 1100); }
+  });
+  scene(band, canvas, frag, ['T', 'Y', 'W'], 420000, (live) => {
     crew.hidden = false;
-    g.useProgram(pr);
-    g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer());
-    g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW);
-    const a = g.getAttribLocation(pr, 'p'); g.enableVertexAttribArray(a); g.vertexAttribPointer(a, 2, g.FLOAT, false, 0, 0);
-    const u = Object.fromEntries(['R', 'T', 'Y', 'W'].map((n) => [n, g.getUniformLocation(pr, n)]));
-    const still = matchMedia('(prefers-reduced-motion: reduce)');
-    const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
-    const quips = ["(He's shy.)", '(Please stop poking the astronaut.)', "(Well now you've upset him.)", '(He has a family, you know.)', '(Ignore him. He came with the house.)'];
-    let quality = 1, p = 0, last = 0, raf = 0, hideUntil = 0, pokes = 0, mouse = 0;
-
-    const paint = (t: number, yaw: number) => {
-      const cw = canvas.clientWidth, ch = canvas.clientHeight; if (!cw) return;
-      const s = Math.min(devicePixelRatio || 1, 2, Math.sqrt(420000 / (cw * ch))) * quality;
-      const w = Math.round(cw * s), h = Math.round(ch * s);
-      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; g.viewport(0, 0, w, h); }
-      g.uniform2f(u.R, w, h); g.uniform1f(u.T, t); g.uniform1f(u.Y, yaw); g.uniform1f(u.W, 1);
-      g.drawArrays(g.TRIANGLES, 0, 3);
-    };
+    let p = 0;
     // Mirrored, so the waving hand is the one that comes round the corner first
     const pose = (e: number, lift: number) => {
       canvas.style.transform = `translate(${((1 - e) * 130).toFixed(1)}%,${lift.toFixed(1)}px) rotate(${(-18 + (1 - e) * 30).toFixed(1)}deg) scaleX(-1)`;
       band.style.setProperty('--p', e.toFixed(3));
     };
-    const frame = (ms: number) => {
-      raf = requestAnimationFrame(frame);
-      const gap = ms - last; if (gap < 30) return; last = ms;
-      if (gap > 70 && gap < 500 && quality > 0.5) quality *= 0.95;
-      const vh = innerHeight, r = band.getBoundingClientRect();
-      const target = ms < hideUntil ? 0 : clamp((vh * 0.82 - r.top) / (vh * 0.4), 0, 1);
-      p += (target - p) * 0.15;
-      const e = 1 - Math.pow(1 - p, 3);
-      const off = (r.top + r.height / 2 - vh / 2) / vh;
-      pose(e, clamp(off * 70, -45, 45));
-      if (p > 0.02) paint(ms / 1000, 0.1 + (1 - e) * 1.3 + off * 0.5 + mouse * 0.35);
-    };
     addEventListener('pointermove', (e) => { mouse = e.clientX / innerWidth - 0.5; }, { passive: true });
-    crew.addEventListener('click', () => {
-      quip.textContent = quips[pokes++ % quips.length];
-      if (!still.matches) hideUntil = performance.now() + 1100;
+    live.loop((ms) => {
+      const vh = innerHeight, r = band.getBoundingClientRect();
+      p += ((ms < hideUntil ? 0 : clamp((vh * 0.82 - r.top) / (vh * 0.4))) - p) * 0.15;
+      const e = 1 - Math.pow(1 - p, 3), off = (r.top + r.height / 2 - vh / 2) / vh;
+      pose(e, clamp(off * 70, -45, 45));
+      if (p > 0.02) live.draw(ms / 1000, 0.1 + (1 - e) * 1.3 + off * 0.5 + mouse * 0.35, 1);
     });
-    if (still.matches) { pose(1, 0); paint(2, 0.1); addEventListener('resize', () => paint(2, 0.1)); return; }
-    new IntersectionObserver(([entry]) => {
-      cancelAnimationFrame(raf);
-      if (entry.isIntersecting) { last = performance.now(); raf = requestAnimationFrame(frame); }
-    }, { rootMargin: '80px' }).observe(band);
-  };
-  if (gl) start(gl);
+  }, () => {
+    picture(canvas, '/media/stills/astronaut.webp');
+    band.style.removeProperty('--p'); band.classList.add('flat'); crew.hidden = false;
+    new IntersectionObserver(([e]) => { band.classList.toggle('in', still.matches || e.isIntersecting || e.boundingClientRect.top < 0); }, { rootMargin: '0px 0px -25%' }).observe(band);
+  });
 </script>

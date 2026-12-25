@@ -10,7 +10,7 @@ const titles = [
     // the entrance plays once a visit, and not for anyone who'd rather things kept still
     try { if (!sessionStorage.getItem('hi') && !location.hash && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.currentScript.parentElement.classList.add('intro'); sessionStorage.setItem('hi', '1'); } catch {}
   </script>
-  <button type="button" class="rock" aria-label="Next title"><canvas></canvas></button>
+  <button type="button" class="rock" aria-label="Next title"><canvas class="art"></canvas><img class="art" alt="" hidden /></button>
   <div class="hi">Hi, I'm Caleb.<button type="button" class="hold" aria-label="Pause the titles" hidden><i></i></button></div>
   <h1>
     <span class="sr">{titles.map((t) => t.join(' ')).join(' ')}</span>
@@ -22,14 +22,13 @@ const titles = [
 <style>
   .hero { --h: min(128px, 10.6vw); --down: calc(var(--h) * 0.5 + 20px); --big: 3.5; position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; padding-block: 0 64px; }
   .rock { display: block; width: clamp(270px, 54svh, 500px); max-width: 100%; margin-bottom: -34px; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 50%; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
-  .rock[hidden] { display: none; }
-  .rock[hidden] + .hi { margin-top: 72px; }
-  canvas { display: block; width: 100%; aspect-ratio: 1; opacity: 0; transition: opacity 0.6s; }
-  canvas.up { opacity: 1; }
+  .art { display: block; width: 100%; aspect-ratio: 1; opacity: 0; transition: opacity 0.6s; }
+  .art[hidden] { display: none; }
+  .art.up { opacity: 1; }
   .hi { font: 700 22px var(--display); color: var(--accent-ink); margin: 0; position: relative; transition: transform 0.75s cubic-bezier(0.2, 0.9, 0.2, 1); }
   .intro .hi { transform: translateY(var(--down)) scale(var(--big)); color: var(--ink); animation: hello 0.7s 0.55s both; }
   .intro .hold { display: none; }
-  .intro canvas.up { animation: tumble 1.5s cubic-bezier(0.12, 0.75, 0.25, 1); }
+  .intro .art.up { animation: tumble 1.5s cubic-bezier(0.12, 0.75, 0.25, 1); }
   @keyframes hello { from { opacity: 0; } }
   @keyframes tumble { from { transform: translate(-75%, -45%) scale(0.04) rotate(-200deg); } }
   h1 { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; position: relative; width: 100%; font-size: var(--h); font-weight: 750; line-height: 0.95; letter-spacing: -0.045em; margin: 4px 0 20px; }
@@ -63,7 +62,7 @@ const titles = [
 </style>
 <script>
   import frag from '../shaders/asteroid.frag?raw';
-  import { shader, still, ease } from '../gl';
+  import { scene, picture, still, ease, type Scene } from '../gl';
   const hero = document.querySelector<HTMLElement>('.hero')!;
   const titles = [...hero.querySelectorAll<HTMLElement>('.title')];
   const hold = hero.querySelector<HTMLButtonElement>('.hold')!, rock = hero.querySelector<HTMLButtonElement>('.rock')!, canvas = rock.querySelector('canvas')!;
@@ -82,21 +81,30 @@ const titles = [
     now.classList.add('go', 'on');
   };
 
-  const gl = shader(canvas, frag, ['A', 'B', 'M', 'Y', 'P', 'O', 'L']);
-  if (!gl) rock.hidden = true;
+  let gl: Scene | null = null, pic: HTMLImageElement | null = null; // drawn live, or a picture of it
   let was = 0, will = 0, born = 0; // shapes it's turning between, and when it first showed up
   let yaw = REST, start = 0, goal = 0, whip = 0, orbit = 0, tilt = 0, swapped = true, next = performance.now() + (plain ? 1600 : HOLD);
   const bright = matchMedia('(prefers-color-scheme: light)'), light = () => +((document.documentElement.dataset.theme ?? (bright.matches ? 'light' : 'dark')) === 'light');
-  const still1 = () => { gl?.draw(at + 1, at + 1, 0, REST, 0.2, 1, light()); canvas.classList.add('up'); };
+  const photo = () => `/media/stills/rock-${plain ? 0 : at + 1}-${light() ? 'light' : 'dark'}.webp`;
+  // the picture's version of a spin: whirls away as one thing and comes back as another
+  const flip = async () => {
+    if (!pic) return;
+    const src = photo(), ready = Object.assign(new Image(), { src }).decode().catch(() => {});
+    if (still.matches) { pic.src = src; return; }
+    const away = { transform: 'rotate(140deg) scale(.55)', opacity: 0 }, here = { transform: 'none', opacity: 1 };
+    await Promise.all([ready, pic.animate([here, away], { duration: 260, easing: 'ease-in', fill: 'forwards' }).finished]);
+    pic.src = src; pic.getAnimations().forEach((a) => a.cancel());
+    pic.animate([{ transform: 'rotate(-140deg) scale(.55)', opacity: 0 }, here], { duration: 620, easing: 'cubic-bezier(.15,.9,.25,1.05)' });
+  };
   const turn = () => {
     if (whip) return;
-    if (still.matches || !gl) { swap(); still1(); next = performance.now() + HOLD; return; }
+    if (!gl) { swap(); flip(); next = performance.now() + HOLD; return; }
     was = plain ? 0 : at + 1; will = plain ? 1 : ((at + 1) % titles.length) + 1; start = yaw; whip = performance.now(); swapped = false;
     goal = (Math.floor((yaw - REST) / (Math.PI * 2)) + 2) * Math.PI * 2 + REST; // at least one full spin, then face the front
   };
-  if (gl) {
-    if (still.matches) { still1(); addEventListener('resize', still1); new MutationObserver(still1).observe(document.documentElement, { attributeFilter: ['data-theme'] }); }
-    else gl.loop(hero, (ms, gap) => {
+  scene(hero, canvas, frag, ['A', 'B', 'M', 'Y', 'P', 'O', 'L'], 320000, (live) => {
+    gl = live;
+    live.loop((ms, gap) => {
       if (!born) { born = ms; if (plain) next = performance.now() + 2300; }
       const t = whip ? (ms - whip) / WHIP : 0;
       if (whip) {
@@ -110,10 +118,15 @@ const titles = [
       if (!paused || whip) orbit += (gap / 1000) * (0.5 + swell * 1.6);
       const m = whip ? ease((t - 0.08) / 0.4) : 0;
       tilt += (pointer - tilt) * 0.08;
-      gl.draw(whip ? was : plain ? 0 : at + 1, whip ? will : plain ? 0 : at + 1, m, yaw, 0.2 + tilt + swell * 0.35, orbit, light());
+      live.draw(whip ? was : plain ? 0 : at + 1, whip ? will : plain ? 0 : at + 1, m, yaw, 0.2 + tilt + swell * 0.35, orbit, light());
       canvas.classList.add('up');
     });
-  }
+  }, () => {
+    gl = null; if (whip) { whip = 0; if (!swapped) swap(); next = performance.now() + HOLD; }
+    pic = picture(canvas, photo()); pic.decode().catch(() => {}).then(() => pic!.classList.add('up'));
+    const relight = () => { pic!.src = photo(); };
+    new MutationObserver(relight).observe(document.documentElement, { attributeFilter: ['data-theme'] }); bright.addEventListener('change', relight);
+  });
   let pointer = 0;
   addEventListener('pointermove', (e) => { pointer = (e.clientY / innerHeight - 0.4) * 0.35; }, { passive: true });
 
