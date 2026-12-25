@@ -4,10 +4,10 @@ import { z } from 'astro/zod';
 
 const posts = defineCollection({
   loader: glob({ pattern: '*/index.md', base: './src/content/posts', generateId: ({ entry }) => entry.split('/')[0] }),
-  schema: ({ image }) => z.object({ title: z.string(), description: z.string(), date: z.coerce.date(), kind: z.enum(['essay', 'snippet']), cover: image().optional() }),
+  schema: ({ image }) => z.object({ title: z.string(), description: z.string(), date: z.coerce.date(), updated: z.coerce.date().optional(), kind: z.enum(['essay', 'snippet']), cover: image().optional() }),
 });
 const notes = defineCollection({
-  loader: glob({ pattern: '*.md', base: './src/content/notes' }),
+  loader: glob({ pattern: '*.md', base: './src/content/notes', generateId: ({ entry }) => entry.replace(/\.md$/, '') }),
   schema: z.object({ date: z.coerce.date().optional(), topic: z.string().optional() }), // plain text is fine too: see noteInfo in lib.ts
 });
 const projects = defineCollection({

@@ -18,7 +18,7 @@ const minutes = Math.max(1, Math.round((post.body ?? '').split(/\s+/).length / 2
   <div class="progress" aria-hidden="true"></div>
   <article>
     <div class="page-head">
-      <span class="meta"><time datetime={iso(post.data.date)}>{day(post.data.date)}</time> · {minutes} min read</span>
+      <span class="meta"><time datetime={iso(post.data.date)}>{day(post.data.date)}</time>{post.data.updated && <> · Rewritten <time datetime={iso(post.data.updated)}>{day(post.data.updated)}</time></>} · {minutes} min read</span>
       <h1><span style={`view-transition-name: title-${post.id}`}>{post.data.title}</span></h1>
       <p class="lede">{post.data.description}</p>
     </div>
