@@ -45,7 +45,7 @@
   const flick = (t: number) => (t < 0.72 ? ease(t / 0.72) : 1 - 0.05 * Math.sin((Math.PI * (t - 0.72)) / 0.28)); // hits the stop and bounces
 
   async function start() {
-    const [shell, hole] = await Promise.all(['/media/helmet-shell.webp', '/media/helmet-window.png'].map(load)), draw = burned() ? null : helmet(canvas, shell, hole);
+    const [shell, hole] = await Promise.all(['/media/helmet-shell.webp', '/media/helmet-window.png?2'].map(load)), draw = burned() ? null : helmet(canvas, shell, hole);
     if (!draw) { // no WebGL: just say hello, with the visor tucked away
       canvas.style.transform = 'none'; band.classList.add('in');
       canvas.getContext('2d')?.drawImage(shell, 0, 0, W - 12, H); return;
