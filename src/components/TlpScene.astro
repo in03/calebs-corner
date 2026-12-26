@@ -1,11 +1,12 @@
 ---
-// The joke, acted out. The to-do app in the middle is the real TodoMVC in a frame. All it's missing is autofocus, which would steal yours.
+// The joke, acted out. The to-do app in the middle is the real TodoMVC in a frame, with notes, tags and priorities added
+// (see template.js) and autofocus removed, so it doesn't pinch the reader's cursor.
 // Two pretend people type into it and tick things off, and each side only knows what it can read off the list.
-const lunch = 'Lunch?', reply = "Can't, heaps to do";
+const lunch = 'Lunch?', reply = "Can't mate, heaps on";
 ---
 <div class="scene">
-  <p class="cue" aria-hidden="true"><span>Imagine I want lunch. I could just text my mate.</span></p>
-  <p class="sr">An animation. I send my mate the message “{lunch}” by adding it to a shared to-do list, three letters at a time, one chore each. He ticks off each chore as he reads it. He replies “{reply}” the same way. It takes eight chores. Nobody buys the milk.</p>
+  <p class="cue" aria-hidden="true"><span>Say I’m after some lunch. I could just text my mate.</span></p>
+  <p class="sr">An animation. I send my mate the message “{lunch}” by adding chores to a shared to-do list. First we each add one to say g’day. Then the message goes in the notes of a high priority chore, and he ticks it off once he’s read it. He replies “{reply}” the same way, and we each add one more to say hooroo. It takes six chores. Nobody buys the milk.</p>
   <div class="stage" aria-hidden="true">
     <div class="side me"><strong>Me</strong><p class="b mine" data-m="0">{lunch}</p><p class="b" data-m="1">{reply}</p></div>
     <div class="win">
@@ -30,7 +31,6 @@ const lunch = 'Lunch?', reply = "Can't, heaps to do";
   .mate .b { align-self: flex-start; } .mate .mine { align-self: flex-end; }
   .mate .b.mine { background: #7fb4ff; }
   .b.away { visibility: hidden; }
-  .b :global(s) { text-decoration: none; color: transparent; background: var(--line); border-radius: 3px; }
   .win { position: relative; }
   .bar { display: flex; align-items: center; gap: 7px; height: 38px; padding: 0 14px; background: #dcdee2; color: #3c414b; border: 1.5px solid var(--edge); border-bottom: 0; border-radius: 14px 14px 0 0; font: 600 14px var(--body); }
   .bar i { width: 10px; height: 10px; border-radius: 50%; background: #a9adb6; } .bar span { margin: 0 auto; padding-right: 44px; }
@@ -92,49 +92,42 @@ const lunch = 'Lunch?', reply = "Can't, heaps to do";
     box.value = title; box.dispatchEvent(new Event('change'));
   };
 
-  const chop = (s: string) => s.match(/[\s\S]{1,3}/g)!;
-  const show = (el: HTMLElement, text: string, got: string) => {
-    const rest = document.createElement('s'); rest.textContent = text.slice(got.length);
-    el.replaceChildren(got, rest); el.classList.remove('away');
-  };
-
-  const send = async (m: number, slow: number) => {
-    const from = m, to = 1 - m, parts = chop(texts[m]);
-    let got = '';
-    outbox[m].classList.remove('away');
-    await wait(900);
-    for (const [i, part] of parts.entries()) {
-      if (m === 0 && i === 0) cue.textContent = 'But what if it went on our shared list, three letters at a time?';
-      await go(from, input(), 210, 340 * slow); await press(from);
-      await add(`Packet ${i + 1} of ${parts.length}: "${part}"`, 16 * slow);
-      await wait(260 * slow);
-      if (m === 0 && i === 0) cue.textContent = 'He’d tick off each bit as he read it. A tick means “got it”.';
-      const row = rows().at(-1)!, box = row.querySelector<HTMLInputElement>('.toggle')!;
-      await go(to, box, 26, 340 * slow); await press(to);
-      box.click();
-      got += row.querySelector('label')!.textContent!.match(/"([\s\S]*)"$/)![1]; // read it off the list, or it doesn't count
-      show(inbox[m], texts[m], got);
-      await wait(300 * slow);
-    }
-  };
+  // The whole chat. Who adds it, what they type, what to say about it, and which text it carries, if any
+  const chat: { who: number; tag: string; notes?: string; p1?: boolean; text?: number; cue?: string; ticked?: string }[] = [
+    { who: 0, tag: '#SYN', notes: 'You there?', cue: 'What if I chucked it on our shared to-do list instead?', ticked: 'First you’ve gotta say g’day. That’s the handshake.' },
+    { who: 1, tag: '#SYN #ACK', notes: 'Yeah, go on' },
+    { who: 0, tag: '', p1: true, text: 0, cue: 'Then the message goes in the notes. High priority, I’m starving.', ticked: 'He ticks it once he’s read it. Ticked means “got it, cheers”.' },
+    { who: 1, tag: '', text: 1, cue: 'Same deal for his reply.' },
+    { who: 0, tag: '#FIN', notes: 'No worries', cue: 'Then you’ve gotta say hooroo. Both of you.' },
+    { who: 1, tag: '#FIN', notes: 'Hooroo' },
+  ];
 
   const run = async () => {
     again.disabled = true;
     for (let r; (r = rows()[0]);) r.querySelector<HTMLButtonElement>('.destroy')!.click();
     [...inbox, ...outbox].forEach((b) => b.classList.add('away'));
     cursors.forEach((c) => c.classList.remove('on'));
-    cue.textContent = 'Imagine I want lunch. I could just text my mate.';
+    cue.textContent = 'Say I’m after some lunch. I could just text my mate.';
     await add('Buy milk');
     await wait(1500);
     const began = performance.now(); away = 0;
-    await send(0, 1.7);
-    await wait(700);
-    cue.textContent = 'His reply would come back the same way.';
-    await send(1, 1);
+    for (const [i, c] of chat.entries()) {
+      if (c.cue) cue.textContent = c.cue;
+      if (c.text !== undefined) { outbox[c.text].classList.remove('away'); await wait(700); }
+      await go(c.who, input(), 210, 420); await press(c.who);
+      await add([`Packet ${i + 1} // ${c.text === undefined ? c.notes : texts[c.text]}`, c.tag, c.p1 && 'p1'].filter(Boolean).join(' '), 24);
+      await wait(650);
+      if (c.ticked) cue.textContent = c.ticked;
+      const row = rows().at(-1)!, box = row.querySelector<HTMLInputElement>('.toggle')!;
+      await go(1 - c.who, box, 26, 420); await press(1 - c.who);
+      box.click();
+      if (c.text !== undefined) { inbox[c.text].textContent = row.querySelector('.notes')!.textContent; inbox[c.text].classList.remove('away'); } // read it off the list, or it doesn't count
+      await wait(c.ticked ? 1500 : 600);
+    }
     const took = Math.round((performance.now() - began - away) / 1000);
     cursors.forEach((c) => c.classList.remove('on'));
     await wait(500);
-    cue.textContent = `Two texts, eight chores${hurry ? '' : `, ${took} seconds`}. Nobody bought the milk.`;
+    cue.textContent = `Two texts, six chores${hurry ? '' : `, ${took} seconds`}. Nobody bought the milk.`;
     again.disabled = false;
   };
   again.addEventListener('click', () => { hurry = false; run(); });

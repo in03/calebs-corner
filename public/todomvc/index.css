@@ -391,3 +391,9 @@ html .clear-completed:active {
 	box-shadow: 0 0 2px 2px #CF7D7D;
 	outline: 0;
 }
+
+/* Added for TLP: tags, priority and notes */
+.todo-list li .tag { display: inline-block; margin-left: 10px; padding: 3px 9px; border-radius: 6px; background: #dfe8f7; color: #2c4a7c; font-size: 15px; font-weight: 600; vertical-align: 3px; }
+.todo-list li .urgent { background: #fbdcd8; color: #9c2718; }
+.todo-list li .notes { display: block; margin-top: 3px; font-size: 19px; }
+.todo-list li label:has(.notes) { padding-block: 11px; }

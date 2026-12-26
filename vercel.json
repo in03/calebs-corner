@@ -1,6 +1,6 @@
 {
   "redirects": [
-    {"source": "/(work/tlp|tlp|tlp/try){/}?", "destination": "/writing/to-do-list-protocol", "permanent": true},
+    {"source": "/(work/tlp|tlp|tlp/try|blog/introducing-tlp){/}?", "destination": "/writing/to-do-list-protocol", "permanent": true},
     {"source": "/blog/hyperot-and-the-future-of-web{/}?", "destination": "/writing/fixing-ipv6-adoption", "permanent": true},
     {"source": "/writing/hyperot-and-the-future-of-web{/}?", "destination": "/writing/fixing-ipv6-adoption", "permanent": true},
     {"source": "/blog/(how-dry|ai-for-the-shell|getting-good|obsidian-ai-voice-notes|how-to-blog){/}?", "destination": "/#thinkering", "permanent": false},

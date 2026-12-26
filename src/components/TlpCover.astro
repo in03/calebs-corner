@@ -1,14 +1,14 @@
 ---
 // The whole idea in one picture: a message goes in, becomes chores, and comes out the other side as they get ticked.
-const parts = ["G'd", 'ay ', 'mat', 'e'];
+const chores = ['#SYN', '#SYN #ACK', "G'day mate", '#FIN'];
 ---
 <div class="mini" aria-hidden="true">
   <p class="out"><span>G'day mate</span></p>
   <ul>
     <li class="milk">Buy milk</li>
-    {parts.map((p, i) => <li class="in done">Packet {i + 1} of {parts.length}: "{p}"</li>)}
+    {chores.map((c, i) => <li class="in done">Packet {i + 1}: {c}</li>)}
   </ul>
-  <p class="got"><span>{parts.map((p) => <b class="in">{p}</b>)}</span></p>
+  <p class="got"><span><b class="in">G'day mate</b></span></p>
 </div>
 <style>
   .mini { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 9px; padding: 0 9%; container-type: size; }
@@ -30,14 +30,14 @@ const parts = ["G'd", 'ay ', 'mat', 'e'];
 <script>
   import { play } from '../play';
   document.querySelectorAll('.mini').forEach((el) => {
-    const chores = [...el.querySelectorAll('li:not(.milk)')], got = [...el.querySelectorAll('.got b')];
+    const chores = [...el.querySelectorAll('li:not(.milk)')], got = el.querySelector('.got b')!;
     play(el, async (wait) => {
-      chores.forEach((c) => c.classList.remove('in', 'done')); got.forEach((g) => g.classList.remove('in'));
+      chores.forEach((c) => c.classList.remove('in', 'done')); got.classList.remove('in');
       await wait(1100);
       for (let i = 0; i < chores.length; i++) {
         chores[i].classList.add('in'); await wait(750);
         chores[i].classList.add('done'); await wait(180);
-        got[i].classList.add('in'); await wait(420);
+        if (i === 2) got.classList.add('in'); await wait(420);
       }
       await wait(3600);
     });

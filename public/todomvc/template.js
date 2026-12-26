@@ -22,6 +22,13 @@
         return string && reHasUnescapedHtml.test(string) ? string.replace(reUnescapedHtml, escapeHtmlChar) : string;
     };
 
+    // Added for TLP. "Title // notes #TAG p1" becomes a title, notes, tags and a priority. Everything else is stock TodoMVC.
+    var rich = function (text) {
+        var m = text.match(/^(.*?)(?: \/\/ (.*?))?((?: #[A-Z]+)*)( p1)?$/);
+        var tags = (m[3].match(/[A-Z]+/g) || []).map(function (t) { return '<span class="tag">' + t + "</span>"; }).join("");
+        return escape(m[1]) + tags + (m[4] ? '<span class="tag urgent">High priority</span>' : "") + (m[2] ? '<span class="notes">' + escape(m[2]) + "</span>" : "");
+    };
+
     /**
      * Sets up defaults for all the Template methods such as a default template
      *
@@ -70,7 +77,7 @@
             }
 
             template = template.replace("{{id}}", data[i].id);
-            template = template.replace("{{title}}", escape(data[i].title));
+            template = template.replace("{{title}}", rich(data[i].title));
             template = template.replace("{{completed}}", completed);
             template = template.replace("{{checked}}", checked);
 

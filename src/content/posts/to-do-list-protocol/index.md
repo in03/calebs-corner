@@ -1,57 +1,67 @@
 ---
-title: "Here's a Novel Idea: To-Do List Protocol"
-description: "What if every text you sent was a pile of chores on a shared to-do list?"
-date: 2026-12-26
+title: "Proposing a Novel and Deranged To-Do List Protocol"
+description: "What if every text you sent your mate was a chore on a shared to-do list?"
+date: 2025-01-15
+updated: 2026-12-26
 kind: essay
 ---
 
-It's time to-do list apps were good for more than showing off your blazing fast JavaScript framework. *Add some tasks! Drag them around! Tick them off! See?* Yuck.
+To-do list apps have had a pretty cushy run. Half of them only exist to show off someone's blazing fast JavaScript framework. *Add a task! Drag it about! Tick it off! How good's that?* Yeah, nah. The other half want a squiz at your whole photo library.
 
-So imagine if one could carry messages. My end would add chores, your end would tick them off, and the two would never talk to each other any other way.
+So what if we put one to work? What if you could text your mate by chucking a chore on a shared to-do list, and he ticked it off once he'd read it?
 
-I'd call it **TLP**, the To-Do List Protocol. It'd be an embarrassingly slow, completely unnecessary remake of TCP, the thing that gets data across the internet in one piece. Carrier pigeons have [their own standard](https://www.rfc-editor.org/rfc/rfc1149) for this. Why not chores?
+I reckon you'd call it **TLP**, the To-Do List Protocol. It'd be TCP, the thing that gets data across the internet in one piece, only heaps slower and for no good reason. If [carrier pigeons](https://www.rfc-editor.org/rfc/rfc1149) can have their own standard, so can the groceries.
 
-That's it acted out up there, on [TodoMVC](https://todomvc.com), the to-do list developers have been rebuilding in every framework for over a decade. I took out one word so it wouldn't steal your cursor. Otherwise it has no idea it's a telephone.
+That's it having a crack up there, on [TodoMVC](https://todomvc.com), the to-do list half the developers on earth have built at least once. I bolted on notes, tags and priorities. Poor thing's only ever had to remember milk.
+
+## How it'd go down
+
+1. **Say g'day.** Chuck a chore on the list tagged `SYN`. Your mate ticks it and adds one back, tagged `SYN` and `ACK`. You tick his. That's a handshake. Nobody's said anything yet.
+2. **Spit it out.** Packet number goes in the title, message goes in the notes. A real TCP packet carries about 1,460 bytes, so "Lunch?" fits with room for a slab. Got more to say than that? Split it over a few chores.
+3. **Tick it off.** Ticked means "got it, cheers". If it's still sitting there after a bit, write it out again. That's not nagging, that's reliability.
+4. **Hooroo.** You each send a `FIN`, and everyone buggers off home.
 
 ## The spec
 
-Everything would be a chore. Every chore would mean something. Except the milk.
+Every bit of a TCP packet has a perfectly good home on a to-do list. More or less.
 
-| On the list | What it'd mean | What TCP calls it |
+| TCP packet field | On the to-do list | How it'd work |
 | --- | --- | --- |
-| Say hello | Anyone home? | SYN |
-| Say hello back | Yep. Go on then. | SYN-ACK |
-| Packet 1 of 2: "Lun" | Three letters of your message | Data |
-| A tick | Got it | ACK |
-| The same chore, again | You didn't tick it | Retransmission |
-| Hang up | That's the lot | FIN |
-| Buy milk | Buy milk | Not our problem |
+| Source port | Who added it | Whoever's pestering you |
+| Destination port | Who it's assigned to | The poor bugger who has to tick it |
+| Sequence number | Title and due date | "Packet 3", due Thursday. Keeps 'em in order |
+| Acknowledgment number | Dependencies | Can't start this one till that one's done |
+| Flags: SYN and FIN | Tags | G'day and hooroo |
+| Flag: ACK | The tick | Got it, cheers |
+| Flag: URG | High priority | Priority, for priority. Took me ages, that one |
+| Flag: PSH | Also high priority | Only so many ways to be pushy |
+| Flag: RST | Reassign it | Yeah nah, give it to Gary |
+| Window size | The list itself | How much you can cop at once |
+| Checksum | Last item on the checklist | Have a proper squiz before you tick it |
+| Options | Top of the notes | The fine print |
+| Payload | The rest of the notes | The bit you actually wanted to say |
+| ~~Data offset, reserved, padding~~ | ~~Nothing~~ | Couldn't be stuffed |
 
-And it'd go like this:
+And "Buy milk"? Corrupt packet. Ignore it.
 
-1. **Say hello.** One end adds a chore. The other adds one back and ticks the first. That's a handshake. (I skipped it up there. You're welcome.)
-2. **Chop it up.** The message goes out three characters at a time, one chore each.
-3. **Tick it off.** The more ticks come back, the more chores go out at once, up to four. Any more than that and it's just a Monday.
-4. **Nag.** If nobody ticks a chore, write it out again. After eight goes, assume they've moved house.
-5. **Hang up.** One last chore, and only once the whole message is in.
+## What about group chats?
 
-## What if it had features
+Easy. Don't assign the chore to anyone, and the whole list gets it. Then it's first in, best dressed: whoever ticks it has acknowledged it for the lot of you. A bit of healthy competition in an otherwise very cooperative standard.
 
-- **Private messages.** Assign the chore to someone.
-- **Group chats.** Share the list with more people. That's multicast.
-- **Live monitoring.** Watch your packets arrive and get ticked off in real time. It's a to-do list. That's what it does.
-- **Encryption.** Write the list in doctor's handwriting.
+## What about security?
 
-## What if you actually used it
+Encrypt the notes. If the big fellas are gonna harvest our data, let's make 'em work for it.
 
-Most to-do apps limit how often you can add things, which is fair enough, because of people like me. Say yours allowed one change every 30 seconds. A tick counts as a change too, so each chore takes a minute.
+Your internet provider wouldn't have a clue what you're up to, either. They'd just reckon you were bloody organised.
 
-- Asking a mate to lunch and getting knocked back: **8 minutes**
-- Loading a 2 MB web page: **about 15 months**
+## What if you actually used it?
 
-On the bright side, your internet provider would have no idea what you're up to. They'd just think you were very organised.
+Most to-do apps limit how often you can add things, which is fair enough, because of people like me. Say yours let you make one change every 30 seconds. Ticking counts, so every chore's a full minute.
 
-## Frequently asked questions
+- Asking your mate to lunch and getting knocked back: **6 minutes**
+- Loading a 2 MB web page: **about 23 hours**, and that's if nobody stops for smoko
+
+## Fair questions
 
 **This is dumb.**
 
@@ -59,8 +69,8 @@ True.
 
 **Should I build it?**
 
-You'd get kicked, banned or sent a nasty email. So, up to you.
+Your to-do app would kick you, ban you or send you a nasty email. Go for your life.
 
 **Will you build it?**
 
-Can't, heaps to do.
+Can't mate, heaps on.
