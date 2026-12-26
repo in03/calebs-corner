@@ -15,5 +15,8 @@
     {"source": "/categories(.*)", "destination": "/#thinkering", "permanent": true},
     {"source": "/about{/}?", "destination": "/#about", "permanent": true},
     {"source": "/atom.xml", "destination": "/rss.xml", "permanent": true}
+  ],
+  "headers": [
+    {"source": "/giscus/(.*)", "headers": [{"key": "Access-Control-Allow-Origin", "value": "*"}]}
   ]
 }

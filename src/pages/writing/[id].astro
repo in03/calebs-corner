@@ -4,6 +4,7 @@ import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import StressCover from '../../components/StressCover.astro';
 import TlpScene from '../../components/TlpScene.astro';
+import Comments from '../../components/Comments.astro';
 import Panic from '../../components/Panic.astro';
 import HexWords from '../../components/HexWords.astro';
 import { day, iso } from '../../lib';
@@ -40,6 +41,7 @@ const minutes = Math.max(1, Math.round((post.body).split(/\s+/).length / 220));
         <Content />
         {post.id === 'stress-scapes' && <Panic />}
         {post.id === 'fixing-ipv6-adoption' && <HexWords />}
+        {post.data.kind === 'essay' && <Comments id={post.id} />}
         <div class="pager">
           {older ? <a href={`/writing/${older.id}`}>← {older.data.title}</a> : <span></span>}
           {newer && <a href={`/writing/${newer.id}`}>{newer.data.title} →</a>}

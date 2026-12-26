@@ -1,0 +1,41 @@
+---
+// Comments on long transmissions, kept in this repo's GitHub Discussions by giscus.app. Nothing loads from
+// there until someone scrolls down this far. Colours are in public/giscus, and giscus.json says which sites may use it.
+const CATEGORY = 'Announcements', CATEGORY_ID = ''; // no ID, no comments
+const { id } = Astro.props;
+---
+{CATEGORY_ID && (
+  <section class="comments" data-term={`writing/${id}`} data-category={CATEGORY} data-category-id={CATEGORY_ID}>
+    <h2 id="comments">Talk back</h2>
+    <p>You'll need a GitHub account. Otherwise, just think something nice in my direction.</p>
+    <div class="giscus" id="comments-box"></div>
+  </section>
+)}
+<style>
+  .comments { margin-top: 72px; }
+  .comments p { color: var(--muted); }
+  .giscus { min-height: 260px; }
+</style>
+<script>
+  const talk = document.querySelector<HTMLElement>('.comments'), ORIGIN = 'https://giscus.app';
+  if (talk) {
+    const system = matchMedia('(prefers-color-scheme: dark)');
+    const theme = () => `${location.origin}/giscus/${document.documentElement.dataset.theme ?? (system.matches ? 'dark' : 'light')}.css`;
+    const load = () => {
+      const s = document.createElement('script');
+      Object.assign(s.dataset, {
+        repo: 'in03/calebs-corner', repoId: 'R_kgDOMCLuwQ', category: talk.dataset.category, categoryId: talk.dataset.categoryId,
+        mapping: 'specific', term: talk.dataset.term, strict: '1', reactionsEnabled: '1', emitMetadata: '0', inputPosition: 'top', lang: 'en', theme: theme(),
+      });
+      s.src = `${ORIGIN}/client.js`; s.async = true; s.crossOrigin = 'anonymous';
+      s.onerror = () => { talk.querySelector('p')!.innerHTML = 'The comments didn\'t load. They live <a href="https://github.com/in03/calebs-corner/discussions">over here</a> too.'; };
+      talk.append(s);
+    };
+    // keep up with the lights
+    const recolour = () => talk.querySelector<HTMLIFrameElement>('iframe.giscus-frame')?.contentWindow?.postMessage({ giscus: { setConfig: { theme: theme() } } }, ORIGIN);
+    new MutationObserver(recolour).observe(document.documentElement, { attributeFilter: ['data-theme'] });
+    system.addEventListener('change', recolour);
+    if (new URLSearchParams(location.search).has('giscus')) load(); // just back from signing in
+    else new IntersectionObserver((e, o) => { if (e.some((x) => x.isIntersecting)) { o.disconnect(); load(); } }, { rootMargin: '500px' }).observe(talk);
+  }
+</script>
