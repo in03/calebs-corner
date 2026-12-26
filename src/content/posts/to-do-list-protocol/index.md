@@ -44,6 +44,8 @@ Every part of a TCP packet has a perfectly good home on a to-do list. More or le
 
 And "Buy milk"? Corrupt packet. Ignore it.
 
+Apple Reminders already has nearly all of this: shared lists, notes, tags, due dates, priorities. It's practically asking for it.
+
 ## What about group chats?
 
 Don't assign the chore to anyone, and everyone on the list gets it. Whoever ticks it first has acknowledged it for the whole group. It's an exciting little competition in an otherwise very cooperative standard.
@@ -56,13 +58,13 @@ Your internet provider would have no idea what you're up to, either. They'd just
 
 ## What if you actually used it?
 
-Most to-do apps limit how often you can change things, which is fair enough, because of people like me. [Todoist](https://developer.todoist.com/api/v1/) lets each person make 1,000 requests every 15 minutes. One chore at a time, that's about one a second.
+Most to-do apps limit how often you can change things, which is fair enough, because of people like me. Say you ran it on Google Tasks, which allows [50,000 requests a day](https://developers.google.com/workspace/tasks/limits). A chore takes two, one to add it and one to tick it. Spread over the day, that's a chore every 3.5 seconds.
 
-- Asking a friend to lunch and getting turned down: **about 6 seconds**
-- Loading a 2 MB web page: **about 20 minutes**
-- Downloading a 3 GB movie: **about 3 weeks**, and two million chores
+- Asking a friend to lunch and getting turned down: **21 seconds**
+- Loading a 2 MB web page: **about 80 minutes**
+- Downloading a 3 GB movie: **nearly 3 months**, and two million chores
 
-That's around 13 kilobits a second, which is slower than a modem from 1991. But could a modem remind you to buy milk?
+That's slower than a modem from 1984. But could a modem remind you to buy milk?
 
 ## Frequently asked questions
 
