@@ -4,7 +4,7 @@
 const lunch = 'Lunch?', reply = "Can't, heaps to do";
 ---
 <div class="scene">
-  <p class="cue" aria-hidden="true"><span>I want lunch. I could just text my mate.</span></p>
+  <p class="cue" aria-hidden="true"><span>Imagine I want lunch. I could just text my mate.</span></p>
   <p class="sr">An animation. I send my mate the message “{lunch}” by adding it to a shared to-do list, three letters at a time, one chore each. He ticks off each chore as he reads it. He replies “{reply}” the same way. It takes eight chores. Nobody buys the milk.</p>
   <div class="stage" aria-hidden="true">
     <div class="side me"><strong>Me</strong><p class="b mine" data-m="0">{lunch}</p><p class="b" data-m="1">{reply}</p></div>
@@ -15,7 +15,7 @@ const lunch = 'Lunch?', reply = "Can't, heaps to do";
     </div>
     <div class="side mate"><strong>My mate</strong><p class="b" data-m="0">{lunch}</p><p class="b mine" data-m="1">{reply}</p></div>
   </div>
-  <div class="actions"><a class="btn" href="/tlp/try">Have a go yourself</a><button type="button" class="btn ghost again" hidden>Watch it again</button></div>
+  <div class="actions"><button type="button" class="btn ghost again" disabled>Watch it again</button></div>
 </div>
 <style>
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0; }
@@ -42,7 +42,8 @@ const lunch = 'Lunch?', reply = "Can't, heaps to do";
   .cursor b { margin: 15px 0 0 -3px; padding: 2px 8px; border-radius: 7px; background: var(--c); color: #14161a; font: 700 13px/1.4 var(--body); white-space: nowrap; }
   .cursor.press svg { transform: scale(0.8); }
   .c0 { --c: #ff7440; } .c1 { --c: #7fb4ff; }
-  .actions { justify-content: center; margin: 28px 0 0; }
+  .actions { justify-content: center; margin: 28px 0 0; transition: opacity 0.2s; }
+  .actions:has(:disabled) { opacity: 0; }
   @media (max-width: 900px) {
     .stage { grid-template-columns: minmax(0, 1fr); gap: 14px; }
     .side { padding: 0; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 8px 12px; }
@@ -103,11 +104,11 @@ const lunch = 'Lunch?', reply = "Can't, heaps to do";
     outbox[m].classList.remove('away');
     await wait(900);
     for (const [i, part] of parts.entries()) {
-      if (m === 0 && i === 0) cue.textContent = 'Instead, it goes on our shared list, three letters at a time.';
+      if (m === 0 && i === 0) cue.textContent = 'But what if it went on our shared list, three letters at a time?';
       await go(from, input(), 210, 340 * slow); await press(from);
       await add(`Packet ${i + 1} of ${parts.length}: "${part}"`, 16 * slow);
       await wait(260 * slow);
-      if (m === 0 && i === 0) cue.textContent = 'He ticks off each bit as he reads it. A tick means “got it”.';
+      if (m === 0 && i === 0) cue.textContent = 'He’d tick off each bit as he read it. A tick means “got it”.';
       const row = rows().at(-1)!, box = row.querySelector<HTMLInputElement>('.toggle')!;
       await go(to, box, 26, 340 * slow); await press(to);
       box.click();
@@ -118,23 +119,23 @@ const lunch = 'Lunch?', reply = "Can't, heaps to do";
   };
 
   const run = async () => {
-    again.hidden = true;
+    again.disabled = true;
     for (let r; (r = rows()[0]);) r.querySelector<HTMLButtonElement>('.destroy')!.click();
     [...inbox, ...outbox].forEach((b) => b.classList.add('away'));
     cursors.forEach((c) => c.classList.remove('on'));
-    cue.textContent = 'I want lunch. I could just text my mate.';
+    cue.textContent = 'Imagine I want lunch. I could just text my mate.';
     await add('Buy milk');
     await wait(1500);
     const began = performance.now(); away = 0;
     await send(0, 1.7);
     await wait(700);
-    cue.textContent = 'His reply comes back the same way.';
+    cue.textContent = 'His reply would come back the same way.';
     await send(1, 1);
     const took = Math.round((performance.now() - began - away) / 1000);
     cursors.forEach((c) => c.classList.remove('on'));
     await wait(500);
     cue.textContent = `Two texts, eight chores${hurry ? '' : `, ${took} seconds`}. Nobody bought the milk.`;
-    again.hidden = false;
+    again.disabled = false;
   };
   again.addEventListener('click', () => { hurry = false; run(); });
 

@@ -6,6 +6,7 @@ import Astronaut from '../components/Astronaut.astro';
 import Satellite from '../components/Satellite.astro';
 import Corner from '../components/Corner.astro';
 import Cover from '../components/Cover.astro';
+import TlpCover from '../components/TlpCover.astro';
 import { day, iso, noteInfo } from '../lib';
 import { getPosts, getNotes } from '../posts';
 const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
@@ -48,6 +49,7 @@ const log = [...posts, ...notes].sort((a, b) => +b.data.date - +a.data.date);
         <div>
           <h3><a href={`/writing/${e.id}`} style={`view-transition-name: title-${e.id}`}>{e.data.title}</a></h3>
           {e.data.kind === 'essay' && e.data.description && <p>{e.data.description}</p>}
+          {e.id === 'to-do-list-protocol' && <a class="thumb" href={`/writing/${e.id}`} tabindex="-1" aria-hidden="true"><TlpCover /></a>}
         </div>
       </li>
     ))}

@@ -3,6 +3,7 @@ import { render } from 'astro:content';
 import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import StressCover from '../../components/StressCover.astro';
+import TlpScene from '../../components/TlpScene.astro';
 import HexWords from '../../components/HexWords.astro';
 import { day, iso } from '../../lib';
 import { getPosts } from '../../posts';
@@ -24,6 +25,7 @@ const minutes = Math.max(1, Math.round((post.body).split(/\s+/).length / 220));
       {post.data.description && <p class="lede">{post.data.description}</p>}
     </div>
     {post.id === 'stress-scapes' && <div class="hero-media cover"><StressCover /></div>}
+    {post.id === 'to-do-list-protocol' && <TlpScene />}
     {post.data.cover && <div class="hero-media cover"><Image src={post.data.cover} alt="" widths={[480, 960, 1600]} sizes="(max-width: 1120px) 100vw, 1080px" loading="eager" /></div>}
     <div class="split">
       <aside class="rail">

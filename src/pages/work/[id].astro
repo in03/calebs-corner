@@ -4,7 +4,6 @@ import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import Cover from '../../components/Cover.astro';
 import Playground from '../../components/Playground.astro';
-import TlpScene from '../../components/TlpScene.astro';
 import Album from '../../components/Album.astro';
 import send from '../../assets/clackbox-send.png';
 import receive from '../../assets/clackbox-receive.png';
@@ -23,7 +22,7 @@ const { Content } = await render(p);
     <h1><span style={`view-transition-name: title-${p.id}`}>{p.data.title}</span></h1>
     <p class="lede">{p.data.tagline}</p>
   </div>
-  {p.id === 'tlp' ? <TlpScene /> : <div class="hero-media cover" style={`view-transition-name: cover-${p.id}`}><Cover id={p.id} eager /></div>}
+  <div class="hero-media cover" style={`view-transition-name: cover-${p.id}`}><Cover id={p.id} eager /></div>
   <div class="split">
     <aside class="rail">
       <div><span class="meta">Made of</span><ul>{p.data.stack.map((s) => <li>{s}</li>)}</ul></div>
