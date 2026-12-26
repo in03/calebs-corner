@@ -4,7 +4,6 @@ import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import Cover from '../../components/Cover.astro';
 import Playground from '../../components/Playground.astro';
-import Album from '../../components/Album.astro';
 import send from '../../assets/clackbox-send.png';
 import receive from '../../assets/clackbox-receive.png';
 import demo from '../../assets/clackbox-demo.jpg';
@@ -31,7 +30,6 @@ const { Content } = await render(p);
     <div class="prose">
       <Content />
       {p.id === 'slanglang' && <Playground />}
-      {p.id === 'stress-scapes' && <Album />}
       {p.id === 'clackbox' && (
         <>
           <h2>See it go</h2>

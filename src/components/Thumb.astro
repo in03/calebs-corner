@@ -1,0 +1,9 @@
+---
+// Animated thumbnails for long transmissions that have one
+import StressCover from './StressCover.astro';
+import TlpCover from './TlpCover.astro';
+const { id } = Astro.props;
+export const has = (id: string) => ['to-do-list-protocol', 'stress-scapes'].includes(id);
+---
+{id === 'to-do-list-protocol' && <TlpCover />}
+{id === 'stress-scapes' && <StressCover />}

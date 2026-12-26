@@ -3,11 +3,9 @@ import Box from './Box.astro';
 import HaikuCover from './HaikuCover.astro';
 import OccupiedCover from './OccupiedCover.astro';
 import SlangCover from './SlangCover.astro';
-import StressCover from './StressCover.astro';
 const { id, eager = false } = Astro.props;
 ---
 {id === 'clackbox' && <Box eager={eager} />}
 {id === 'occupied' && <OccupiedCover />}
 {id === 'slanglang' && <SlangCover />}
-{id === 'stress-scapes' && <StressCover />}
 {id === 'not-a-haiku' && <HaikuCover />}
