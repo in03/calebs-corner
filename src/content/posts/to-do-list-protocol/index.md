@@ -2,7 +2,7 @@
 title: "Proposing a Novel and Deranged To-Do List Protocol"
 description: "What if every text you sent was a chore on a shared to-do list?"
 date: 2025-01-15
-updated: 2026-12-26
+updated: 2026-12-27
 kind: essay
 ---
 
@@ -56,10 +56,13 @@ Your internet provider would have no idea what you're up to, either. They'd just
 
 ## What if you actually used it?
 
-Most to-do apps limit how often you can change things, which is fair enough, because of people like me. Say yours allowed one change every 30 seconds. A tick counts as a change too, so each chore takes a minute.
+Most to-do apps limit how often you can change things, which is fair enough, because of people like me. [Todoist](https://developer.todoist.com/api/v1/) lets each person make 1,000 requests every 15 minutes. One chore at a time, that's about one a second.
 
-- Asking a friend to lunch and getting turned down: **6 minutes**
-- Loading a 2 MB web page: **about 23 hours**
+- Asking a friend to lunch and getting turned down: **about 6 seconds**
+- Loading a 2 MB web page: **about 20 minutes**
+- Downloading a 3 GB movie: **about 3 weeks**, and two million chores
+
+That's around 13 kilobits a second, which is slower than a modem from 1991. But could a modem remind you to buy milk?
 
 ## Frequently asked questions
 
