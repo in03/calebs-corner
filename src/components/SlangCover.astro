@@ -2,7 +2,7 @@
 // Types out real SlangLang, then shows what the real compiler prints for it.
 ---
 <div class="slang" aria-hidden="true">
-  <pre><code><b>greet on the barbie:</b>{'\n'}  <b>Crikey!</b> bloody gday mate{'\n'}<b>fair go.</b>{'\n'}greet</code><i></i>{'\n'}<samp>&gt; gday</samp></pre>
+  <pre><code><b>greet on the barbie</b>{'\n'}  <b>Crikey!</b> bloody gday mate{'\n'}<b>fair go.</b>{'\n'}greet</code><i></i>{'\n'}<samp>&gt; gday</samp></pre>
 </div>
 <style>
   .slang { position: absolute; inset: 0; display: grid; place-items: center; container-type: size; }
@@ -17,10 +17,10 @@
 </style>
 <script>
   import { play } from '../play';
-  const WORDS = /(greet on the barbie:|Crikey!|fair go\.| is bloody| is flamin| mate$)/gm;
+  const WORDS = /(greet on the barbie|Crikey!|fair go\.| is bloody| is flamin| mate$)/gm;
   const programs = [
     ['name is bloody Bruce mate\nsnags is flamin ripper\nCrikey! name\nCrikey! snags', '> Bruce\n> 6'],
-    ['greet on the barbie:\n  Crikey! bloody gday mate\nfair go.\ngreet', '> gday'],
+    ['greet on the barbie\n  Crikey! bloody gday mate\nfair go.\ngreet', '> gday'],
   ];
   document.querySelectorAll<HTMLElement>('.slang').forEach((el) => {
     const code = el.querySelector('code')!, out = el.querySelector('samp')!;

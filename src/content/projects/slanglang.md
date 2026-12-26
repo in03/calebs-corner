@@ -3,8 +3,9 @@ title: SlangLang
 tagline: An Australian-slang programming language. Reads like you're having a yarn, compiles to JavaScript.
 status: Compiles on a good day
 order: 3
-stack: [JavaScript, nearley, moo, No adult supervision]
+stack: [JavaScript, No adult supervision]
 links:
+  - { label: Play with it, href: 'https://slanglang.trevatt.co' }
   - { label: Source, href: 'https://github.com/in03/SlangLang' }
 ---
 There's one guiding rule: if a line of SlangLang can't be read aloud in an Australian accent without embarrassment, it probably violates the spec.

@@ -23,5 +23,5 @@ for (const f of ['lexer.js', 'compiler.js', 'grammar.js']) await put(`.cache/sla
 await esbuild.build({
   stdin: { contents: "module.exports = require('./compiler.js')", resolveDir: '.cache/slang' },
   bundle: true, format: 'iife', globalName: 'Slang', platform: 'browser', minify: true,
-  nodePaths: [path.resolve('node_modules')], outfile: 'public/vendor/slang.js',
+  outfile: 'public/vendor/slang.js',
 });
