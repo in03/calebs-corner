@@ -66,53 +66,37 @@ Complete with screams, sirens, quickening flames and the keystrokes of a thousan
 
 ## The Album
 
-Different people have different stressors, so if a burning building isn't your thing, take heart. There are 13 more hustle-inducing hits on the way. Production is going great.
+Burning building not your thing? Different people have different stressors, so there are 13 more hits on the way. Production is going great.
 
-| #  | Title | Status |
-|----|-------|--------|
-| 1  | Neverending THX Intro | Still going |
-| 2  | Mass Childcare Tantrum | Down for a nap |
-| 3  | Caving Claustrophobia in C Minor | Stuck |
-| 4  | Corporate Skyscraper Fire Evacuation | **Out now** |
-| 5  | No one lives in this faulty submarine | Should surface any day now |
-| 6  | Airplane Baby and the Chair Kickers | Delayed |
-| 7  | Manager Breathing Down your Neck | Needed by end of day |
-| 8  | McMedley: Beeping and Burgers | Ice cream machine is broken |
-| 9  | Hell's Kitchen's Kitchen | Sent back. It was raw |
-| 10 | Untethered in Deep Space | Getting further away |
-| 11 | Late to your own Wedding | Running a bit behind |
-| 12 | A Whole Day of Hard Work with a Blocked Left Ear | Finished, but only on the right |
-| 13 | Desperate for a Toilet in a Foreign Country | Can't hold on much longer |
-| 14 | Family Dinner: Awkward Pregnancy Announcement | Due in nine months |
+<div class="cd">
 
-Pre-orders are open. I haven't worked out where.
+1. Neverending THX Intro
+2. Mass Childcare Tantrum
+3. Caving Claustrophobia in C Minor
+4. Corporate Skyscraper Fire Evacuation
+5. No one lives in this faulty submarine
+6. Airplane Baby and the Chair Kickers
+7. Manager Breathing Down your Neck
+8. McMedley: Beeping and Burgers
+9. Hell's Kitchen's Kitchen
+10. Untethered in Deep Space
+11. Late to your own Wedding
+12. A Whole Day of Hard Work with a Blocked Left Ear
+13. Desperate for a Toilet in a Foreign Country
+14. Family Dinner: Awkward Pregnancy Announcement
+
+<p>Coming soon. It will always be coming soon. Do not listen while operating heavy machinery, or at all.</p>
+
+</div>
 
 ## The Method
 
 For a long time this album was a pipe dream. It still is, but now there's AI involved. Every *Stress-Scape*™ is engineered for peak productivity panic:
 
-- **Realistic gibberish.** Highly convincing speech made of almost-words. Any real foreign language is native to someone, and no one deserves to feel excluded from being excluded. So the phonemes come from lots of them, including Arabic, German, French, Hindi, Mandarin, Somali, Zulu and Xhosa.
-
-- **Sound effects that are a bit off.** The sirens, flames and office chatter come from [ElevenLabs](https://elevenlabs.io/). They're good, which is a problem. Adding "but just a bit off..." to every prompt gets you something that leaves you feeling slightly unsafe.
-
+- **Realistic gibberish.** Convincing speech made of almost-words, borrowed from lots of languages at once. No one deserves to feel excluded from being excluded.
+- **Sound effects that are a bit off.** The ones from [ElevenLabs](https://elevenlabs.io/) are good, which is a problem. Adding "but just a bit off..." to every prompt leaves you feeling slightly unsafe.
 - **Well-disguised Shepard tones.** The sonic equivalent of stairs that never stop climbing. The tension builds and builds and never goes anywhere, like a bad meeting.
-
 - **Hyper-precise binaural audio.** This puts the stress where it belongs, right behind you. Headphones required.
-
-- **Unpredictable rhythm.** You know that feeling when you're standing between two shops playing two different songs? Bottled up, just for you.
-
-## The End
-
-None of this would work if Stress-Scapes didn't leave room for **you**. They're the backdrop. They will never encroach on your main character energy.
+- **Unpredictable rhythm.** That feeling when you're standing between two shops playing two different songs? Bottled up, just for you.
 
 **~~Keep Calm~~ Keep Panicked and Carry On**.
-
-<div class="callout tip">
-
-**For those who have questions...**
-
-1. Yes, it's a joke.
-2. The album is coming soon. It will always be coming soon.
-3. No, Stress-Scapes isn't really trademarked... Yet.
-
-</div>

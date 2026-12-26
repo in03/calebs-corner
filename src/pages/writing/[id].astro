@@ -5,7 +5,7 @@ import Base from '../../layouts/Base.astro';
 import StressCover from '../../components/StressCover.astro';
 import TlpScene from '../../components/TlpScene.astro';
 import Comments from '../../components/Comments.astro';
-import Panic from '../../components/Panic.astro';
+import StressSingle from '../../components/StressSingle.astro';
 import HexWords from '../../components/HexWords.astro';
 import { day, iso } from '../../lib';
 import { getPosts } from '../../posts';
@@ -39,7 +39,7 @@ const minutes = Math.max(1, Math.round((post.body).split(/\s+/).length / 220));
       </aside>
       <div class="prose">
         <Content />
-        {post.id === 'stress-scapes' && <Panic />}
+        {post.id === 'stress-scapes' && <StressSingle />}
         {post.id === 'fixing-ipv6-adoption' && <HexWords />}
         {post.data.kind === 'essay' && <Comments id={post.id} />}
         <div class="pager">

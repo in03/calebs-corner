@@ -6,14 +6,12 @@ const { id } = Astro.props;
 ---
 {CATEGORY_ID && (
   <section class="comments" data-term={`writing/${id}`} data-category={CATEGORY} data-category-id={CATEGORY_ID}>
-    <h2 id="comments">Talk back</h2>
-    <p>You'll need a GitHub account. Otherwise, just think something nice in my direction.</p>
+    <h2 id="comments">Share your thoughts</h2>
     <div class="giscus" id="comments-box"></div>
   </section>
 )}
 <style>
   .comments { margin-top: 72px; }
-  .comments p { color: var(--muted); }
   .giscus { min-height: 260px; }
 </style>
 <script>
@@ -28,7 +26,7 @@ const { id } = Astro.props;
         mapping: 'specific', term: talk.dataset.term, strict: '1', reactionsEnabled: '1', emitMetadata: '0', inputPosition: 'top', lang: 'en', theme: theme(),
       });
       s.src = `${ORIGIN}/client.js`; s.async = true; s.crossOrigin = 'anonymous';
-      s.onerror = () => { talk.querySelector('p')!.innerHTML = 'The comments didn\'t load. They live <a href="https://github.com/in03/calebs-corner/discussions">over here</a> too.'; };
+      s.onerror = () => { talk.querySelector('.giscus')!.innerHTML = 'The comments didn\'t load. They live <a href="https://github.com/in03/calebs-corner/discussions">over here</a> too.'; };
       talk.append(s);
     };
     // keep up with the lights
