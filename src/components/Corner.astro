@@ -45,12 +45,15 @@
   const flick = (t: number) => (t < 0.72 ? ease(t / 0.72) : 1 - 0.05 * Math.sin((Math.PI * (t - 0.72)) / 0.28)); // hits the stop and bounces
 
   async function start() {
-    const [shell, hole] = await Promise.all(['/media/helmet-shell.webp', '/media/helmet-window.png?2'].map(load)), draw = burned() ? null : helmet(canvas, shell, hole);
+    const [shell, hole] = await Promise.all(['/media/helmet-shell.webp', '/media/helmet-window.png?2'].map(load));
+    let draw = burned() ? null : helmet(canvas, shell, hole)!, again = () => {};
+    canvas.addEventListener('webglcontextlost', (e) => e.preventDefault()); // phones do this to pages in the background
+    canvas.addEventListener('webglcontextrestored', () => { draw = helmet(canvas, shell, hole) ?? draw; again(); });
     if (!draw) { // no WebGL: just say hello, with the visor tucked away
       canvas.style.transform = 'none'; band.classList.add('in');
       canvas.getContext('2d')?.drawImage(shell, 0, 0, W - 12, H); return;
     }
-    if (still.matches) { let up = 1; canvas.style.transform = 'none'; band.classList.add('in'); draw(up); me.addEventListener('click', () => draw((up = 1 - up))); addEventListener('resize', () => draw(up)); return; }
+    if (still.matches) { let up = 1; canvas.style.transform = 'none'; band.classList.add('in'); again = () => draw!(up); again(); me.addEventListener('click', () => { up = 1 - up; again(); }); addEventListener('resize', () => again()); return; }
 
     const slide = mover(arrive), visor = mover(flick);
     let raf = 0, wiggle = -1e9, timer = 0, open = false;
@@ -68,10 +71,11 @@
       const t = performance.now(), s = slide.now(t);
       canvas.style.transform = `translateX(${((1 - s) * 130).toFixed(1)}%) rotate(${((1 - s) * 26).toFixed(1)}deg)`;
       const moving = drift();
-      draw(visor.now(t), brow(t), brow(t - 70), view);
+      draw!(visor.now(t), brow(t), brow(t - 70), view);
       raf = moving || t < Math.max(slide.end(), visor.end(), wiggle + 1000) ? requestAnimationFrame(frame) : 0;
     };
     const wake = () => { if (!raf) raf = requestAnimationFrame(frame); };
+    again = wake;
     const cheeky = (ms: number) => {
       clearTimeout(timer);
       timer = window.setTimeout(() => {

@@ -40,6 +40,7 @@ const full = title ? `${title} · Caleb Trevatt` : 'Caleb Trevatt';
     <main id="main" class="wrap"><slot /></main>
     <footer class="site wrap">
       <span class="meta">Built with Astro. Supervised by a goat.</span>
+      <button type="button" id="wake" class="meta" hidden>3D switched itself off after a crash. Turn it back on</button>
       <nav aria-label="Elsewhere" class="meta">
         <a href="https://github.com/in03">GitHub</a>
         <a href="https://x.com/caleb_trevatt">Twitter</a>
@@ -48,6 +49,8 @@ const full = title ? `${title} · Caleb Trevatt` : 'Caleb Trevatt';
     </footer>
     <Palette />
     <script>
+      import { burned, forgive } from '../gl';
+      const wake = document.getElementById('wake')!; wake.hidden = !burned(); wake.addEventListener('click', () => { forgive(); location.reload(); });
       addEventListener('storage', (e) => { if (e.key === 'theme' && e.newValue) document.documentElement.dataset.theme = e.newValue; });
       document.getElementById('theme')!.addEventListener('click', () => {
         const root = document.documentElement;

@@ -2,19 +2,19 @@
 // The joke, acted out. The to-do app in the middle is the real TodoMVC in a frame, with notes, tags and priorities added
 // (see template.js) and autofocus removed, so it doesn't pinch the reader's cursor.
 // Two pretend people type into it and tick things off, and each side only knows what it can read off the list.
-const lunch = 'Lunch?', reply = "Can't mate, heaps on";
+const lunch = 'Lunch?', reply = "Can't, so much to do";
 ---
 <div class="scene">
-  <p class="cue" aria-hidden="true"><span>Say I’m after some lunch. I could just text my mate.</span></p>
-  <p class="sr">An animation. I send my mate the message “{lunch}” by adding chores to a shared to-do list. First we each add one to say g’day. Then the message goes in the notes of a high priority chore, and he ticks it off once he’s read it. He replies “{reply}” the same way, and we each add one more to say hooroo. It takes six chores. Nobody buys the milk.</p>
+  <p class="cue" aria-hidden="true"><span>Imagine I want lunch. I could just text my friend.</span></p>
+  <p class="sr">An animation. I send my friend the message “{lunch}” by adding chores to a shared to-do list. First we each add one to say hello. Then the message goes in the notes of a high priority chore, and he ticks it off once he’s read it. He replies “{reply}” the same way, and we each add one more to say goodbye. It takes six chores. Nobody buys the milk.</p>
   <div class="stage" aria-hidden="true">
     <div class="side me"><strong>Me</strong><p class="b mine" data-m="0">{lunch}</p><p class="b" data-m="1">{reply}</p></div>
     <div class="win">
       <div class="bar"><i></i><i></i><i></i><span>Our shared to-do list</span></div>
       <div class="app"><iframe title="TodoMVC, a to-do list app" src="/todomvc/index.html" inert tabindex="-1" scrolling="no"></iframe></div>
-      {['Me', 'My mate'].map((who, i) => <span class={`cursor c${i}`}><svg viewBox="0 0 20 22" width="20" height="22"><path d="M2 1.5 17.5 12l-7 1.2L6.8 20z" /></svg><b>{who}</b></span>)}
+      {['Me', 'My friend'].map((who, i) => <span class={`cursor c${i}`}><svg viewBox="0 0 20 22" width="20" height="22"><path d="M2 1.5 17.5 12l-7 1.2L6.8 20z" /></svg><b>{who}</b></span>)}
     </div>
-    <div class="side mate"><strong>My mate</strong><p class="b" data-m="0">{lunch}</p><p class="b mine" data-m="1">{reply}</p></div>
+    <div class="side mate"><strong>My friend</strong><p class="b" data-m="0">{lunch}</p><p class="b mine" data-m="1">{reply}</p></div>
   </div>
   <div class="actions"><button type="button" class="btn ghost again" disabled>Watch it again</button></div>
 </div>
@@ -94,12 +94,12 @@ const lunch = 'Lunch?', reply = "Can't mate, heaps on";
 
   // The whole chat. Who adds it, what they type, what to say about it, and which text it carries, if any
   const chat: { who: number; tag: string; notes?: string; p1?: boolean; text?: number; cue?: string; ticked?: string }[] = [
-    { who: 0, tag: '#SYN', notes: 'You there?', cue: 'What if I chucked it on our shared to-do list instead?', ticked: 'First you’ve gotta say g’day. That’s the handshake.' },
-    { who: 1, tag: '#SYN #ACK', notes: 'Yeah, go on' },
-    { who: 0, tag: '', p1: true, text: 0, cue: 'Then the message goes in the notes. High priority, I’m starving.', ticked: 'He ticks it once he’s read it. Ticked means “got it, cheers”.' },
-    { who: 1, tag: '', text: 1, cue: 'Same deal for his reply.' },
-    { who: 0, tag: '#FIN', notes: 'No worries', cue: 'Then you’ve gotta say hooroo. Both of you.' },
-    { who: 1, tag: '#FIN', notes: 'Hooroo' },
+    { who: 0, tag: '#SYN', notes: 'You there?', cue: 'But what if I put it on our shared to-do list instead?', ticked: 'First we’d have to say hello. That’s the handshake.' },
+    { who: 1, tag: '#SYN #ACK', notes: 'Yes, go ahead' },
+    { who: 0, tag: '', p1: true, text: 0, cue: 'Then the message goes in the notes. High priority, because I’m hungry.', ticked: 'He ticks it off once he’s read it. A tick means “got it”.' },
+    { who: 1, tag: '', text: 1, cue: 'His reply comes back the same way.' },
+    { who: 0, tag: '#FIN', notes: 'Okay, bye', cue: 'Then we both have to say goodbye.' },
+    { who: 1, tag: '#FIN', notes: 'Bye' },
   ];
 
   const run = async () => {
@@ -107,7 +107,7 @@ const lunch = 'Lunch?', reply = "Can't mate, heaps on";
     for (let r; (r = rows()[0]);) r.querySelector<HTMLButtonElement>('.destroy')!.click();
     [...inbox, ...outbox].forEach((b) => b.classList.add('away'));
     cursors.forEach((c) => c.classList.remove('on'));
-    cue.textContent = 'Say I’m after some lunch. I could just text my mate.';
+    cue.textContent = 'Imagine I want lunch. I could just text my friend.';
     await add('Buy milk');
     await wait(1500);
     const began = performance.now(); away = 0;

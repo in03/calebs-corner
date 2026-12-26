@@ -29,6 +29,11 @@ export async function box(el: HTMLElement) {
   if (!res.ok) throw new Error('no model');
   const bin = await res.arrayBuffer();
 
+  // Phones take the graphics away from pages in the background. Show the picture until they're back, then start over
+  const over = new AbortController(), { signal } = over; let raf = 0;
+  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); over.abort(); cancelAnimationFrame(raf); el.classList.add('flat'); }, { signal });
+  canvas.addEventListener('webglcontextrestored', () => { el.classList.remove('flat'); box(el).catch(() => el.classList.add('flat')); }, { once: true });
+
   const pr = g.createProgram()!;
   for (const [type, src] of [[g.VERTEX_SHADER, VERT], [g.FRAGMENT_SHADER, FRAG]] as const) {
     const s = g.createShader(type)!; g.shaderSource(s, src); g.compileShader(s); g.attachShader(pr, s);
@@ -88,8 +93,8 @@ export async function box(el: HTMLElement) {
     return [ease((from - r.top) / (from - to)), -0.65 + ((from - r.top) / vh) * 3.2];
   };
 
-  if (still.matches) { const once = () => draw(0.6, -0.65); once(); addEventListener('resize', once); return; }
-  let [apart, turn] = scrolled(), raf = 0, last = 0;
+  if (still.matches) { const once = () => draw(0.6, -0.65); once(); addEventListener('resize', once, { signal }); return; }
+  let [apart, turn] = scrolled(), last = 0;
   const frame = (ms: number) => {
     const [a, t] = scrolled(), k = 1 - Math.pow(0.001, Math.min(ms - last, 60) / 1000); last = ms;
     apart += (a - apart) * k; turn += (t - turn) * k;
@@ -101,6 +106,6 @@ export async function box(el: HTMLElement) {
     const r = el.getBoundingClientRect();
     if (!raf && r.bottom > -200 && r.top < innerHeight + 200) { last = performance.now(); raf = requestAnimationFrame(frame); }
   };
-  addEventListener('scroll', wake, { passive: true }); addEventListener('resize', wake);
+  addEventListener('scroll', wake, { passive: true, signal }); addEventListener('resize', wake, { signal });
   draw(apart, turn); wake();
 }

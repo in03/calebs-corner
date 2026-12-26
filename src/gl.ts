@@ -9,13 +9,20 @@ export const ease = (t: number) => { t = clamp(t); return t * t * (3 - 2 * t); }
 
 // A note to self for the next visit: '' (fine), 'trying' (in the middle of something risky) or 'off' (it crashed), with
 // when and how many times. Being slow is never written down, because slow today can just mean running on battery.
-const KEY = 'live-3d', DAY = 864e5;
+const KEY = 'live-3d-2', HOUR = 36e5;
 const read = () => { try { const [state = '', when = 0, times = 0] = (localStorage.getItem(KEY) ?? '').split(' '); return { state, when: +when, times: +times || 0 }; } catch { return { state: '', when: 0, times: 0 }; } };
 const write = (state: string, times: number) => { try { state || times ? localStorage.setItem(KEY, `${state || 'ok'} ${Date.now()} ${times}`) : localStorage.removeItem(KEY); } catch { /* private window */ } };
 const crashed = () => write('off', read().times + 1);
 if (read().state === 'trying') crashed(); // the last attempt never finished, so the tab or the browser died
-/** True if 3D has crashed here lately: a day off for the first time, a month if it keeps happening. */
-export const burned = () => { const { state, when, times } = read(); return state === 'off' && Date.now() - when < (times > 1 ? 30 : 1) * DAY; };
+/** True if 3D has crashed here lately: an hour off for the first time, a week if it keeps happening. The footer offers a way out. */
+export const burned = () => { const { state, when, times } = read(); return state === 'off' && Date.now() - when < (times > 1 ? 168 : 1) * HOUR; };
+export const forgive = () => write('', 0);
+
+// Phones take the graphics away from pages in the background, and often only say so once you're back. That's not a crash.
+let back = -1e9;
+const returned = () => { if (!document.hidden) back = performance.now(); };
+document.addEventListener('visibilitychange', returned); addEventListener('pageshow', (e) => { if (e.persisted) returned(); });
+const wasAway = () => document.hidden || performance.now() - back < 5000;
 
 let risks = 0;
 const risky = () => { risks++; write('trying', read().times); };
@@ -60,7 +67,6 @@ export function scene({ watch, canvas, frag, names, maxPixels, sample, flat, liv
     if (!g) return false;
     const chip = String(g.getParameter(g.getExtension('WEBGL_debug_renderer_info')?.UNMASKED_RENDERER_WEBGL ?? g.RENDERER));
     if (/swiftshader|llvmpipe|softpipe|basic render|software/i.test(chip)) return false; // no graphics chip at all
-    canvas.addEventListener('webglcontextlost', () => { if (dead) return; dead = true; crashed(); stop('the graphics gave out'); });
     const pr = g.createProgram(); if (!pr) return false;
     const wait = g.getExtension('KHR_parallel_shader_compile');
     for (const [type, src] of [[g.VERTEX_SHADER, 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'], [g.FRAGMENT_SHADER, frag]] as const) {
@@ -118,9 +124,17 @@ export function scene({ watch, canvas, frag, names, maxPixels, sample, flat, liv
       if (!built) return dead || say('not available here');
       if (!(await warm())) { if (!dead) { say('too slow for now'); again(20000); } return; }
       const mine = playing = ++run; say(`live at ${Math.round(quality * 100)}%`);
+      setTimeout(() => { if (mine === run && read().state === 'ok') forgive(); }, 20000); // running happily, so old crashes don't count
       live({ draw: (...values) => { if (mine === run) paint(values); }, loop: loopFor(mine) });
     } catch { built = false; } finally { safe(); }
   }); };
+  canvas.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault(); // or it never comes back
+    if (dead) return;
+    dead = true; const away = wasAway(); if (!away) crashed();
+    stop(away ? 'lost while away, so starting over' : 'the graphics gave out');
+  });
+  canvas.addEventListener('webglcontextrestored', () => { if (!dead || burned()) return; dead = false; built = undefined; attempt(); });
   /** One more go in a little while, in case the machine was just busy. */
   const again = (ms: number) => { if (tries < 2) setTimeout(attempt, ms); };
   // plugging in a laptop often doubles its speed, so that's worth another go too
