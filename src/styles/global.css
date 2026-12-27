@@ -131,3 +131,9 @@ main:has(.corner)+footer.site{margin-top:0}
 @media (max-width:380px){header.site{gap:10px}header.site nav{gap:13px}header.site nav a{font-size:15px}}
 @media (max-width:340px){header.site .name span{display:none}}
 @media (prefers-reduced-motion:reduce){@view-transition{navigation:none}*{transition:none!important;scroll-behavior:auto!important}.progress{display:none}}
+
+/* Code colours for SlangLang (src/slang.ts). The dark set is also for boxes that are dark in both themes */
+:root{--t-kw:#b23a06;--t-str:#1d7038;--t-num:#855600;--t-fn:#1a5cb4;--t-com:#636a74}
+:root[data-theme=dark],.playground pre:not(.shade),.slang{--t-kw:#ff9b73;--t-str:#8ddb9f;--t-num:#f2c66d;--t-fn:#7fb4ff;--t-com:#8f97a3}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--t-kw:#ff9b73;--t-str:#8ddb9f;--t-num:#f2c66d;--t-fn:#7fb4ff;--t-com:#8f97a3}}
+.t-kw{color:var(--t-kw)}.t-str{color:var(--t-str)}.t-num{color:var(--t-num)}.t-fn{color:var(--t-fn)}.t-com{color:var(--t-com)}
