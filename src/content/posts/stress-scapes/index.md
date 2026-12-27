@@ -16,7 +16,7 @@ They mostly come in two subgenres. The overarching genre is **Pure Evil**.
 
 **Trigger Warning!**
 
-The next two headings contain **real Spotify playlists**. If you are operating heavy machinery, have a heart condition, or are a known fall risk, please consider skipping ahead.
+The next heading contains a **real Spotify playlist**. If you are operating heavy machinery, have a heart condition, or are a known fall risk, please consider skipping ahead.
 
 </div>
 
@@ -38,9 +38,7 @@ Here's one so you know what to look for. **Tread carefully.**
 - Rain, waterfalls, birds, or a walk through a forest you've never been to.
 - Low-key intuition that someone French made the playlist.
 
-Another example. **Don't fall asleep!**
-
-<iframe title="Spotify player" style="border-radius:12px" src="https://open.spotify.com/embed/album/5TOJCAChXSkhis9AjkVgBx?utm_source=generator" width="100%" height="352" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+I won't play you one of these. You'd be asleep before the good bit.
 
 "What's the big fuss about? These sound nice, don't they?" you think, probably. And yes, they do. But "nice" doesn't put bread on the table and you know it.
 
