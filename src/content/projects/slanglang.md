@@ -10,6 +10,6 @@ links:
 ---
 There's one guiding rule: if a line of SlangLang can't be read aloud in an Australian accent without embarrassment, it probably violates the spec.
 
-So `is` assigns, `Crikey!` prints, and `bloody Bruce mate` is a perfectly good string. `flamin ripper` is the number 6, because "ripper" has six letters. I don't make the rules. ~~I do.~~
+So `is` assigns, `Crikey!` prints, and `bloody Bruce mate` is a perfectly good string. `flamin ripper` is the number 6, because "ripper" has six letters.
 
 The real compiler is running in the box below. Be gentle with it.

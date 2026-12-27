@@ -17,7 +17,7 @@ Every interactive thumbnail, 3D scene and page animation has to look finished wi
 
 Dry, whimsical, slightly random. Short sentences, plain words. **Not super Aussie:** the thick slang belongs to SlangLang only. No spiritual jokes of any kind (ghosts, possession, gods, magic, the apocalypse). No em dashes.
 
-Posts are written in his first person, thinking it through as they go: real parts, real prices and the actual reason something broke. Jokes come mid-thought, often in brackets. Never invent a detail, a quote or a feeling. Ask him.
+Posts are written in his first person, thinking it through as they go: real parts, real prices and the actual reason something broke. Jokes come mid-thought, often in brackets. Never invent a detail, a quote or a feeling. Ask him. Never use "I don't make the rules (I do)", and don't reuse a joke that's already on the site.
 
 Half-formed ideas are written as "what if" and "imagine if", not as finished projects.
 
