@@ -66,7 +66,7 @@ const titles = [
   const hero = document.querySelector<HTMLElement>('.hero')!;
   const titles = [...hero.querySelectorAll<HTMLElement>('.title')];
   const hold = hero.querySelector<HTMLButtonElement>('.hold')!, rock = hero.querySelector<HTMLButtonElement>('.rock')!, canvas = rock.querySelector('canvas')!;
-  const HOLD = 6500, WHIP = 1500, REST = -0.55, DRIFT = 0.17; // ms, ms, radians, radians a second
+  const EVERY = 3000, WHIP = 1500, REST = -0.55, DRIFT = 0.17; // a new title this often (ms), of which this long is spinning (ms), radians, radians a second
   let at = 0, paused = still.matches, plain = hero.classList.contains('intro'); // plain: before the first title
 
   const swap = () => {
@@ -83,7 +83,7 @@ const titles = [
 
   let gl: Scene | null = null, pic: HTMLImageElement | null = null; // drawn live, or a picture of it
   let was = 0, will = 0; // shapes it's turning between
-  let yaw = REST, start = 0, goal = 0, whip = 0, orbit = 1, tilt = 0, swapped = true, next = performance.now() + (plain ? 2600 : HOLD);
+  let yaw = REST, start = 0, goal = 0, whip = 0, orbit = 1, tilt = 0, swapped = true, next = performance.now() + (plain ? 2600 : EVERY);
   const bright = matchMedia('(prefers-color-scheme: light)'), light = () => +((document.documentElement.dataset.theme ?? (bright.matches ? 'light' : 'dark')) === 'light');
   const photo = () => `/media/stills/rock-${plain ? 0 : at + 1}-${light() ? 'light' : 'dark'}.webp`;
   // the picture's version of a spin: whirls away as one thing and comes back as another
@@ -98,7 +98,7 @@ const titles = [
   };
   const turn = () => {
     if (whip) return;
-    if (!gl) { swap(); flip(); next = performance.now() + HOLD; return; }
+    if (!gl) { swap(); flip(); next = performance.now() + EVERY; return; }
     was = plain ? 0 : at + 1; will = plain ? 1 : ((at + 1) % titles.length) + 1; start = yaw; whip = performance.now(); swapped = false;
     goal = (Math.floor((yaw - REST) / (Math.PI * 2)) + 2) * Math.PI * 2 + REST; // at least one full spin, then face the front
   };
@@ -107,7 +107,7 @@ const titles = [
   scene({
     watch: hero, canvas, frag, names: ['A', 'B', 'M', 'Y', 'P', 'O', 'L'], maxPixels: 320000, sample: [2, 2, 0, REST, 0.2, 1, 0],
     flat: () => {
-      gl = null; if (whip) { whip = 0; if (!swapped) swap(); next = performance.now() + HOLD; }
+      gl = null; if (whip) { whip = 0; if (!swapped) swap(); next = performance.now() + EVERY; }
       pic = picture(canvas, photo()); pic.decode().catch(() => {}).then(() => pic!.classList.add('up'));
     },
     live: (live) => live.loop((ms, gap) => {
@@ -122,7 +122,7 @@ const titles = [
         const u = Math.min(t, 1), drift = (DRIFT * WHIP) / 1000;
         yaw = start + drift * u + (goal - start - drift) * (1 - Math.pow(1 - u, 3) * (1 + 3 * u));
         if (!swapped && t > 0.16) { swapped = true; swap(); }
-        if (t >= 1) { whip = 0; yaw = goal; next = ms + HOLD; }
+        if (t >= 1) { next = whip + EVERY; whip = 0; yaw = goal; }
       } else if (!paused) yaw += (gap / 1000) * DRIFT;
       const swell = whip ? Math.pow(Math.sin(Math.min(t, 1) * Math.PI), 2) : 0; // up and back down, starting and ending at a standstill
       if (!paused || whip) orbit += (gap / 1000) * (0.5 + swell * 1.6);
@@ -142,5 +142,5 @@ const titles = [
     const seen = !document.hidden && hero.getBoundingClientRect().bottom > 120;
     if (!seen && !plain) next = Math.max(next, performance.now() + 1500);
     else if (!paused && !whip && performance.now() > next) turn();
-  }, 200);
+  }, 50);
 </script>
