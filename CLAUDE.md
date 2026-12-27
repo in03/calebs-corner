@@ -15,7 +15,9 @@ Every interactive thumbnail, 3D scene and page animation has to look finished wi
 
 ## Voice
 
-Dry, whimsical, slightly random. Short sentences, plain words. **Not super Aussie:** the thick slang belongs to SlangLang only. No ghost jokes. No em dashes.
+Dry, whimsical, slightly random. Short sentences, plain words. **Not super Aussie:** the thick slang belongs to SlangLang only. No spiritual jokes of any kind (ghosts, possession, gods, magic, the apocalypse). No em dashes.
+
+Posts are written in his first person, thinking it through as they go: real parts, real prices and the actual reason something broke. Jokes come mid-thought, often in brackets. Never invent a detail, a quote or a feeling. Ask him.
 
 Half-formed ideas are written as "what if" and "imagine if", not as finished projects.
 

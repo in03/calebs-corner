@@ -13,7 +13,7 @@ I made this as a Christmas present for my Dad. He likes vintage tech and handmad
 
 Type a message on your phone and a solenoid whacks the key to send it in Morse. Tap the key yourself and the letters show up on the page.
 
-- It runs its own Wi-Fi network, so it works with no internet. Ideal for the apocalypse.
+- It runs its own Wi-Fi network, so it works with no internet. Ideal for blackouts.
 - Hold the key for 2 seconds to backspace a letter, or 3 to delete the whole word. It's basically a keyboard with one key.
 - A friend can work your box from their own browser. Choose that friend carefully.
 - It never holds the solenoid on for more than 10 seconds, because it would cook.
