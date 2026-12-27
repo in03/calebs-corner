@@ -8,17 +8,9 @@ kind: essay
 
 ## The Problem
 
-Spotify, YouTube and SoundCloud have no shortage of lush, rainy, chill songs to keep you calm while you work. They freckle the internet under harmless names like "focus", "ambient", "lofi" and "study". You know the ones. But they're not harmless freckles. They're the kind you should get checked.
+Spotify, YouTube and SoundCloud have no shortage of lush, rainy, chill songs to keep you calm while you work. They freckle the internet under harmless names like "focus", "ambient", "lofi" and "study". You know the ones.
 
-They mostly come in two subgenres. The overarching genre is **Pure Evil**.
-
-<div class="callout caution">
-
-**Trigger Warning!**
-
-The next heading contains a **real Spotify playlist**. If you are operating heavy machinery, have a heart condition, or are a known fall risk, please consider skipping ahead.
-
-</div>
+They mostly come in two subgenres.
 
 ### Lo-Fi
 
@@ -38,7 +30,9 @@ Here's one so you know what to look for. **Tread carefully.**
 - Rain, waterfalls, birds, or a walk through a forest you've never been to.
 - Low-key intuition that someone French made the playlist.
 
-I won't play you one of these. You'd be asleep before the good bit.
+Here's one, but I'd recommend against playing it. You'll be asleep before the good bit.
+
+<iframe title="Spotify player" style="border-radius:12px" src="https://open.spotify.com/embed/album/5TOJCAChXSkhis9AjkVgBx?utm_source=generator" width="100%" height="352" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
 
 "What's the big fuss about? These sound nice, don't they?" you think, probably. And yes, they do. But "nice" doesn't put bread on the table and you know it.
 
@@ -83,13 +77,13 @@ Burning building not your thing? Different people have different stressors, so t
 13. Desperate for a Toilet in a Foreign Country
 14. Family Dinner: Awkward Pregnancy Announcement
 
-<p>Coming soon. It will always be coming soon. Do not listen while operating heavy machinery, or at all.</p>
+<p>Do not listen while operating heavy machinery, or at all.</p>
 
 </div>
 
 ## The Method
 
-For a long time this album was a pipe dream. It still is, but now there's AI involved. Every *Stress-Scape*™ is engineered for peak productivity panic:
+*Stress-Scapes*™ are engineered for peak productivity panic: just the right amount of cortisol to keep you panicked without making mistakes. There are a few clever parts to this:
 
 - **Realistic gibberish.** Convincing speech made of almost-words, borrowed from lots of languages at once. No one deserves to feel excluded from being excluded.
 - **Sound effects that are a bit off.** The ones from [ElevenLabs](https://elevenlabs.io/) are good, which is a problem. Adding "but just a bit off..." to every prompt leaves you feeling slightly unsafe.
