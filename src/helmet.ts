@@ -1,12 +1,14 @@
 // Sets up the picture and the shader for Caleb's helmet. The interesting part is shaders/visor.frag.
+import shape from './shaders/shape.glsl?raw';
+import vert from './shaders/visor.vert?raw';
 import frag from './shaders/visor.frag?raw';
 import sky from './shaders/sky.frag?raw';
 export const W = 933, H = 994;
 
-function program(g: WebGLRenderingContext, frag: string) {
+function program(g: WebGLRenderingContext, frag: string, vert = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}') {
   const pr = g.createProgram(); if (!pr) return null;
   g.bindAttribLocation(pr, 0, 'p');
-  for (const [type, src] of [[g.VERTEX_SHADER, 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'], [g.FRAGMENT_SHADER, frag]] as const) {
+  for (const [type, src] of [[g.VERTEX_SHADER, vert], [g.FRAGMENT_SHADER, frag]] as const) {
     const s = g.createShader(type)!; g.shaderSource(s, src); g.compileShader(s); g.attachShader(pr, s); g.deleteShader(s);
   }
   g.linkProgram(pr);
@@ -38,7 +40,7 @@ export function helmet(canvas: HTMLCanvasElement, shell: TexImageSource, hole: T
   g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW);
   g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0);
   if (!paintSky(g)) return null;
-  const pr = program(g, frag); if (!pr) return null;
+  const pr = program(g, shape + frag, shape + vert); if (!pr) return null;
   g.viewport(0, 0, canvas.width, canvas.height); g.uniform1i(g.getUniformLocation(pr, 'K'), 2);
   g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
   for (const [i, picture] of [shell, hole].entries()) {
@@ -47,11 +49,11 @@ export function helmet(canvas: HTMLCanvasElement, shell: TexImageSource, hole: T
     g.uniform1i(g.getUniformLocation(pr, 'SI'[i]), i);
   }
   const [R, T, N, M] = ['R', 'T', 'N', 'M'].map((n) => g.getUniformLocation(pr, n));
-  // visor: 0 shut, 1 up. Eyebrows: 0 where they were, 1 raised. View: how far round the sky has turned, in radians
-  return (visor: number, left = 0, right = 0, view = [0, 0]) => {
+  // visor: 0 shut, 1 up. Eyebrows: 0 where they were, 1 raised. Tip: how far the helmet has rolled, in radians
+  return (visor: number, left = 0, right = 0, tip = 0) => {
     const s = Math.min(devicePixelRatio || 1, 2, W / (canvas.clientWidth || W)), w = Math.round(canvas.clientWidth * s), h = Math.round((w * H) / W);
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; g.viewport(0, 0, w, h); }
-    g.uniform2f(R, w, h); g.uniform1f(T, visor); g.uniform2f(N, left, right); g.uniform2f(M, view[0], view[1]);
+    g.uniform2f(R, w, h); g.uniform1f(T, visor); g.uniform2f(N, left, right); g.uniform1f(M, tip);
     g.drawArrays(g.TRIANGLES, 0, 3);
   };
 }
