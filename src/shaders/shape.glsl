@@ -13,3 +13,4 @@ vec3 facing(vec3 l){
  return normalize(normalize(X*l.x/A+F*l.y/B+G*l.z/B)+h*(X*l.x/(WIDE*WIDE)+(G*cos(f)-F*sin(f))*v/(TALL*TALL)));}
 // The sky stays put while the helmet rolls in, so from the helmet's side it's the sky that turns
 mat3 sky(){float c=cos(M),s=sin(M);return mat3(c,-s,0.,s,c,0.,0.,0.,1.);}
+const vec2 PIVOT=vec2(-22.,-20.); // the upright line the whole helmet turns about, across and forwards from the hinge

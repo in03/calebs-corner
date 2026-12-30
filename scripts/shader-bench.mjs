@@ -12,6 +12,7 @@ const src = (n) => readFileSync(new URL(`../src/shaders/${n.includes('.') ? n : 
 const cases = {
   satellite: [src('satellite'), { T: .5, Y: .5 }, 320000], astronaut: [src('astronaut'), { T: 2, Y: .1, W: 1 }, 420000],
   sky: [src('sky'), { Z: 512 }, 262144], visor: [src('shape.glsl') + src('visor'), { T: .5 }, 206000, src('shape.glsl') + src('visor.vert')],
+  'helmet 3D shell': [src('helmet3d'), { N: 1 }, 206000, src('shape.glsl') + src('helmet3d.vert')], 'helmet 3D glass': [src('shape.glsl') + src('glass3d'), { N: 1 }, 206000, src('shape.glsl') + src('helmet3d.vert')],
   asteroid: [src('asteroid'), { A: 2, B: 2, Y: -.55, P: .2, O: 1 }, 250000],
   'asteroid, mid-morph': [src('asteroid'), { A: 2, B: 3, M: .5, Y: -.55, P: .2, O: 1 }, 250000],
 };

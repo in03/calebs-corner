@@ -1,9 +1,10 @@
 ---
 // Caleb, in his corner. The helmet pops round the edge and the words wrap around it. Once all of it is on
-// screen the visor goes up. Both play out by themselves: scrolling only decides when they start.
+// screen the visor goes up. Both play out by themselves: scrolling only decides when they start. Drag the helmet sideways
+// and it shuts the visor and spins, always coming to rest the way it started. A tap opens or shuts the visor.
 ---
 <section class="corner" id="about">
-  <button type="button" class="me" aria-label="Caleb in a space helmet. Open or close the visor"><canvas width="933" height="994"></canvas></button>
+  <button type="button" class="me" aria-label="Caleb in a space helmet. Open or close the visor, or spin it with the left and right arrow keys"><canvas width="933" height="994"></canvas></button>
   <h2>This is <br class="m" />my little <br />corner <br class="m" />of the <br />internet.</h2>
   <p>Hi, I'm Caleb. I'm a busy dad, husband and hobbyist tinkerer. By day I lead APAC support at <a href="https://elevenlabs.io">ElevenLabs</a>, helping big companies get their AI agents behaving and generative pipelines flowing.</p>
   <p>This is where I write about the things I'm learning, building and thinking about. I try to keep it light and fun. Feel free to poke around!</p>
@@ -18,8 +19,10 @@
   .links { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 22px 0 0; }
   .links a { font-weight: 600; color: var(--ink); }
   /* the outline of the helmet, so the text runs down the side of it instead of down a box */
-  .me { float: right; width: clamp(290px, 37vw, 440px); margin: 0; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; shape-margin: 26px;
+  .me { float: right; width: clamp(290px, 37vw, 440px); margin: 0; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none; -webkit-user-select: none; shape-margin: 26px;
     shape-outside: polygon(100% 0, 48% 2%, 33% 7%, 27% 11.6%, 20% 20%, 14% 28%, 10.5% 35%, 10.5% 42%, 12% 47%, 9% 57%, 7% 65%, 7.5% 71%, 10% 75%, 14.5% 79%, 21% 83%, 29% 88%, 41% 92%, 59% 95.5%, 100% 95.5%); }
+  .me.spins { cursor: grab; touch-action: pan-y pinch-zoom; }
+  .me.held { cursor: grabbing; }
   canvas { display: block; width: 100%; aspect-ratio: 933 / 994; transform: translateX(130%); will-change: transform; }
   @media (max-width: 760px) {
     .corner { margin-top: 56px; padding-top: 24px; padding-bottom: 12px; }
@@ -31,6 +34,7 @@
 </style>
 <script>
   import { helmet, W, H } from '../helmet';
+  import { spinner } from '../spin';
   import { still, ease, careful } from '../gl';
   const band = document.querySelector<HTMLElement>('.corner')!, me = band.querySelector<HTMLButtonElement>('.me')!, canvas = me.querySelector('canvas')!;
   const load = (src: string) => { const i = new Image(); i.src = src; return i.decode().then(() => i); };
@@ -47,26 +51,31 @@
   async function start() {
     const [shell, hole] = await Promise.all(['/media/helmet-shell.webp', '/media/helmet-window.png?2'].map(load));
     const build = () => careful(() => helmet(canvas, shell, hole)).catch(() => null);
-    let draw = await build(), again = () => {};
+    let hat = await build(), again = () => {}, prepare = () => {};
     canvas.addEventListener('webglcontextlost', (e) => e.preventDefault()); // phones do this to pages in the background
-    canvas.addEventListener('webglcontextrestored', async () => { draw = (await build()) ?? draw; again(); });
-    if (!draw) { // no WebGL: just say hello, with the visor tucked away
+    canvas.addEventListener('webglcontextrestored', async () => { hat = (await build()) ?? hat; again(); prepare(); });
+    if (!hat) { // no WebGL: just say hello, with the visor tucked away
       const flat = canvas.cloneNode() as HTMLCanvasElement; canvas.replaceWith(flat); // a canvas that's been 3D can't go back to 2D
       flat.style.transform = 'none'; band.classList.add('in');
       flat.getContext('2d')?.drawImage(shell, 0, 0, W - 12, H); return;
     }
-    if (still.matches) { let up = 1; canvas.style.transform = 'none'; band.classList.add('in'); again = () => draw!(up); again(); me.addEventListener('click', () => { up = 1 - up; again(); }); addEventListener('resize', () => again()); return; }
+    if (still.matches) { let up = 1; canvas.style.transform = 'none'; band.classList.add('in'); again = () => hat!.draw(up); again(); me.addEventListener('click', () => { up = 1 - up; again(); }); addEventListener('resize', () => again()); return; }
 
     const slide = mover(arrive), visor = mover(flick);
-    let raf = 0, wiggle = -1e9, timer = 0, open = false;
+    const spin = spinner();
+    let raf = 0, wiggle = -1e9, timer = 0, open = false, then = false;
     // two quick goes, with the second eyebrow a moment behind the first
     const brow = (t: number) => { const s = (t - wiggle) / 860; return s <= 0 || s >= 1 ? 0 : Math.pow(Math.sin(Math.PI * 2 * s), 2); };
     const frame = () => {
       const t = performance.now(), s = slide.now(t);
       const roll = (1 - s) * 26; // the reflection stays level while the helmet rolls in. After that, only the visor moves it
       canvas.style.transform = `translateX(${((1 - s) * 130).toFixed(1)}%) rotate(${roll.toFixed(1)}deg)`;
-      draw!(visor.now(t), brow(t), brow(t - 70), (roll * Math.PI) / 180);
-      raf = t < Math.max(slide.end(), visor.end(), wiggle + 1000) ? requestAnimationFrame(frame) : 0;
+      const shut = !visor.to() && t >= visor.end(), yaw = spin.step(t, shut); // it only turns once the visor's down
+      const turned = yaw && hat!.canTurn(), off = Math.abs(yaw - Math.PI * 2 * Math.round(yaw / (Math.PI * 2)));
+      if (turned) { hat!.turn(yaw); if (off < 0.025) hat!.draw(0, 0, 0, 0, 1 - off / 0.025); } // the last sliver melts back into the picture
+      else hat!.draw(visor.now(t), brow(t), brow(t - 70), (roll * Math.PI) / 180);
+      if (then && !spin.busy()) { then = false; lift(true); }
+      raf = spin.busy() || t < Math.max(slide.end(), visor.end(), wiggle + 1000) ? requestAnimationFrame(frame) : 0;
     };
     const wake = () => { if (!raf) raf = requestAnimationFrame(frame); };
     again = wake;
@@ -79,14 +88,36 @@
         cheeky(4000 + Math.random() * 4500);
       }, ms);
     };
-    const lift = (up: boolean, wait = 0) => { visor.go(up ? 1 : 0, performance.now(), up ? 950 : 600, wait); if (up) cheeky(wait + 1500); wake(); };
+    const lift = (up: boolean, wait = 0, quick = 600) => { visor.go(up ? 1 : 0, performance.now(), up ? 950 : quick, wait); if (up) cheeky(wait + 1500); wake(); };
     const look = () => {
       const r = me.getBoundingClientRect(), seen = (innerHeight - r.top) / r.height, t = performance.now();
       if (seen > 0.4 && !slide.to()) { slide.go(1, t, 700); band.classList.add('in'); wake(); }
       if (seen > 0.92 && !open) { open = true; lift(true, Math.max(0, slide.end() - t) + 350); }
-      if (seen < 0.05 && slide.to()) { open = false; band.classList.remove('in'); visor.go(0, t, 1); slide.go(0, t, 1); wake(); } // off screen: get ready to do it again
+      if (seen < 0.05 && slide.to()) { open = false; band.classList.remove('in'); visor.go(0, t, 1); slide.go(0, t, 1); spin.reset(); then = false; wake(); } // off screen: get ready to do it again
     };
-    me.addEventListener('click', () => lift(!visor.to()));
+
+    // Dragging sideways spins it. Up and down still scrolls the page
+    let from: { x: number; y: number; id: number } | null = null, dragged = false;
+    const settled = () => slide.to() && performance.now() >= slide.end();
+    const shutUp = () => { if (visor.to()) lift(false, 0, 260); wake(); };
+    me.addEventListener('pointerdown', (e) => { dragged = false; if (e.button || !e.isPrimary || !hat!.canTurn() || !settled()) return; from = { x: e.clientX, y: e.clientY, id: e.pointerId }; });
+    me.addEventListener('pointermove', (e) => {
+      if (!from || e.pointerId !== from.id) return;
+      if (!dragged) {
+        if (Math.abs(e.clientX - from.x) < 7) return;
+        dragged = true; then = false; from.x = e.clientX; me.setPointerCapture(e.pointerId); me.classList.add('held'); spin.grab(); shutUp();
+      }
+      spin.drag((e.clientX - from.x) / (me.clientWidth * 0.42), performance.now()); wake();
+    });
+    const drop = (e: PointerEvent) => { if (!from || e.pointerId !== from.id) return; from = null; me.classList.remove('held'); if (dragged) { spin.release(performance.now()); wake(); } };
+    me.addEventListener('pointerup', drop); me.addEventListener('pointercancel', drop); me.addEventListener('dragstart', (e) => e.preventDefault());
+    me.addEventListener('keydown', (e) => {
+      const way = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!way || !hat!.canTurn() || !settled()) return;
+      e.preventDefault(); then = false; shutUp(); spin.flick(way);
+    });
+    me.addEventListener('click', () => { if (dragged) { dragged = false; return; } if (spin.busy()) then = !then; else lift(!visor.to()); }); // tapped mid-spin: open up once it's stopped
+    prepare = () => { careful(() => hat!.ready()).then(() => { me.classList.toggle('spins', hat!.canTurn()); wake(); }, () => {}); };
+    prepare();
     addEventListener('scroll', look, { passive: true }); addEventListener('resize', () => { look(); wake(); }); look(); wake();
   }
   new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); start().catch(() => {}); } }, { rootMargin: '1200px' }).observe(me);
