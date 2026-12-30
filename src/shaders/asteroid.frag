@@ -76,23 +76,19 @@ float craters(vec3 p,float d,float s,float k){
  float r=mix(.16,.44,o.x*o.y+.2*o.z);
  c=length(g-i-mix(vec3(r),vec3(1.-r),o))-r;
  return smax(d,-c/s*k-(1.-k)*.12,.05);}
-vec2 map(vec3 p){
- vec3 q=p;q.yz=rot(P)*q.yz;q.xz=rot(Y)*q.xz;
- vec2 a=shape(A,q);
- if(M>.001){vec2 b=shape(B,q);a=vec2(mix(a.x,b.x,M)-.12*sin(M*3.14159),M<.5?a.y:b.y);}
+// everything after the bare shape: the rock's surface, then the bits that fell off
+vec2 dress(vec3 p,vec3 q,vec2 a){
  if(a.x<.3&&a.y<1.5){
   float l=mix(A<.5?1.:0.,B<.5?1.:0.,M),d=a.x;
   d+=(n3(q*2.1)-.5)*mix(.07,.2,l)+(n3(q*5.3)-.5)*mix(.045,.07,l);
   d=craters(q,d,1.35,mix(.5,1.,l));d=craters(q+3.,d,2.9,mix(.75,1.,l));
   a.x=d+(n3(q*13.)-.5)*.022;}
- // the bits that fell off
  for(int i=0;i<4;i++){float f=float(i),t=O*(.5+f*.13)+f*1.9,w=1.5+f*.04;
   vec3 c=vec3(cos(t)*w,sin(t*.7+f*2.)*.5+(f-1.5)*.35,sin(t)*w);
   float r=.05+.035*h3(vec3(f,2.,5.)),d=length(p-c)-r;
   if(d<.1)d+=(n3(p*14.+f)-.5)*.05;
   if(d<a.x)a=vec2(d,1.);}
  return a;}
-vec3 nrm(vec3 p){vec2 e=vec2(.006,-.006);return normalize(e.xyy*map(p+e.xyy).x+e.yyx*map(p+e.yyx).x+e.yxy*map(p+e.yxy).x+e.xxx*map(p+e.xxx).x);}
 void main(){
  float sc=min(R.x,R.y);
  vec2 uv=(gl_FragCoord.xy-.5*R)/sc;
@@ -101,17 +97,36 @@ void main(){
  float b=dot(ro,rd),h=b*b-81.+3.5;
  if(h<0.){gl_FragColor=vec4(0.);return;}
  float t=-b-sqrt(h),end=-b+sqrt(h),best=9.,bt=0.,hit=-1.,al=1.;
- for(int i=0;i<80;i++){vec2 m=map(ro+rd*t);float k=m.x/(t*px);
-  if(k<best){best=k;bt=t;}
-  if(m.x<t*px*.3){hit=t;break;}
-  t+=m.x*.72;if(t>end)break;}
- if(hit<0.){if(best>1.4){gl_FragColor=vec4(0.);return;}hit=bt;al=1.-smoothstep(.2,1.4,best);}
- vec3 p=ro+rd*hit;float m=map(p).y;vec3 n=nrm(p),v=-rd;
- vec3 K=normalize(vec3(-.6,.62,.5)),F=normalize(vec3(.9,-.1,-.3));
- float dif=max(dot(n,K),0.),sh=1.,s=.05;
- for(int i=0;i<16;i++){float d=map(p+n*.015+K*s).x;sh=min(sh,8.*d/s);s+=clamp(d,.05,.28);if(sh<.02||s>2.2)break;}
+ // Windows pastes the whole model in again everywhere it's used, and nine copies froze whole browsers while it built.
+ // So there's one loop that uses it once, and "job" says what for: 0 finding the rock, 1 what it's made of,
+ // 2-5 which way it faces, 6 the shadow, 7-8 the crevices. Halfway through a morph, each look takes two goes.
+ vec3 K=normalize(vec3(-.6,.62,.5)),F=normalize(vec3(.9,-.1,-.3)),v=-rd,p=ro,n=vec3(0.),at;
+ float m=1.,sh=1.,s=.05,ao=1.,job=0.,look=0.;vec2 first=vec2(0.);bool second=false;
+ for(int i=0;i<206;i++){
+  vec3 e=job<2.5?vec3(1.,-1.,-1.):job<3.5?vec3(-1.,-1.,1.):job<4.5?vec3(-1.,1.,-1.):vec3(1.);
+  at=job<.5?ro+rd*t:job<1.5?p:job<5.5?p+e*.006:p+n*(job<6.5?.015:job<7.5?.14:.4)+(job<6.5?K*s:vec3(0.));
+  vec3 q=at;q.yz=rot(P)*q.yz;q.xz=rot(Y)*q.xz;
+  vec2 a=shape(second?B:A,q);
+  if(M>.001){
+   if(!second){first=a;second=true;continue;}
+   second=false;a=vec2(mix(first.x,a.x,M)-.12*sin(M*3.14159),M<.5?first.y:a.y);}
+  a=dress(at,q,a);float d=a.x;
+  if(job<.5){
+   float k=d/(t*px);if(k<best){best=k;bt=t;}
+   if(d<t*px*.3)hit=t;else t+=d*.72;
+   look+=1.;
+   if(hit>=0.||t>end||look>79.5){
+    if(hit<0.){if(best>1.4)break;hit=bt;al=1.-smoothstep(.2,1.4,best);}
+    p=ro+rd*hit;job=1.;}
+  }else if(job<1.5){m=a.y;job=2.;}
+  else if(job<5.5){n+=e*d;job+=1.;if(job>5.5){n=normalize(n);look=0.;}}
+  else if(job<6.5){sh=min(sh,8.*d/s);s+=clamp(d,.05,.28);look+=1.;if(sh<.02||s>2.2||look>15.5)job=7.;}
+  else if(job<7.5){ao=clamp(.3+.7*d/.14,0.,1.);job=8.;}
+  else{ao*=clamp(.55+.45*d/.4,0.,1.);break;}
+ }
+ if(hit<0.){gl_FragColor=vec4(0.);return;}
+ float dif=max(dot(n,K),0.);
  sh=clamp(sh,0.,1.);
- float ao=clamp(.3+.7*map(p+n*.14).x/.14,0.,1.)*clamp(.55+.45*map(p+n*.4).x/.4,0.,1.);
  sh=mix(sh,.3+.7*sh,L);ao=mix(ao,.62+.38*ao,L);
  float fr=pow(1.-max(dot(n,v),0.),3.);
  vec3 q=p;q.yz=rot(P)*q.yz;q.xz=rot(Y)*q.xz;

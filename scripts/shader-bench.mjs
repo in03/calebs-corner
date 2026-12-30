@@ -8,25 +8,20 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 const [given, ...flags] = process.argv.slice(2), LIMIT = 45000;
 const chrome = given ?? ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe'].find(existsSync);
-const src = (n) => readFileSync(new URL(`../src/shaders/${n}.frag`, import.meta.url), 'utf8');
-const swap = (s, a, b) => { if (!s.includes(a)) throw new Error('shader changed: ' + a); return s.replace(a, b); };
-const rock = src('asteroid'), MORPH = /if\(M>\.001\)\{vec2 b=shape\(B,q\);.*\}\n/;
-if (!MORPH.test(rock)) throw new Error('shader changed: morph');
-const plain = rock.replace(MORPH, '\n');
+const src = (n) => readFileSync(new URL(`../src/shaders/${n.includes('.') ? n : n + '.frag'}`, import.meta.url), 'utf8');
 const cases = {
   satellite: [src('satellite'), { T: .5, Y: .5 }, 320000], astronaut: [src('astronaut'), { T: 2, Y: .1, W: 1 }, 420000],
-  visor: [src('visor'), { T: .5 }, 206000],
-  asteroid: [rock, { A: 2, B: 2, Y: -.55, P: .2, O: 1 }, 250000],
-  'asteroid, no morph': [plain, { A: 2, Y: -.55, P: .2, O: 1 }, 250000],
-  'asteroid, one shape': [swap(plain, 'vec2 a=shape(A,q);', 'vec2 a=vec2(egg(q+(n3(q*1.3+4.)-.5)*.35,vec3(1.28,1.,1.05)),1.);'), { A: 0, Y: -.55, P: .2, O: 1 }, 250000],
+  sky: [src('sky'), { Z: 512 }, 262144], visor: [src('shape.glsl') + src('visor'), { T: .5 }, 206000, src('shape.glsl') + src('visor.vert')],
+  asteroid: [src('asteroid'), { A: 2, B: 2, Y: -.55, P: .2, O: 1 }, 250000],
+  'asteroid, mid-morph': [src('asteroid'), { A: 2, B: 3, M: .5, Y: -.55, P: .2, O: 1 }, 250000],
 };
-const page = ([frag, uni, px]) => `<!doctype html><canvas></canvas><script>
+const page = ([frag, uni, px, vert = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}']) => `<!doctype html><canvas></canvas><script>
 const say=(k,v)=>fetch('/say',{method:'POST',body:JSON.stringify([k,v])}),t0=performance.now(),now=()=>Math.round(performance.now()-t0),sleep=(m)=>new Promise(r=>setTimeout(r,m));
 (async()=>{const c=document.querySelector('canvas'),g=c.getContext('webgl');if(!g)return say('done','no webgl');
 const x=g.getExtension('WEBGL_debug_renderer_info');await say('gpu',g.getParameter(x?x.UNMASKED_RENDERER_WEBGL:g.RENDERER));
 c.addEventListener('webglcontextlost',()=>say('done','CONTEXT LOST at '+now()));
 const w=g.getExtension('KHR_parallel_shader_compile'),pr=g.createProgram();let t=now();
-for(const [k,s] of [[g.VERTEX_SHADER,'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'],[g.FRAGMENT_SHADER,${JSON.stringify(frag)}]]){const h=g.createShader(k);g.shaderSource(h,s);g.compileShader(h);g.attachShader(pr,h)}
+for(const [k,s] of [[g.VERTEX_SHADER,${JSON.stringify(vert)}],[g.FRAGMENT_SHADER,${JSON.stringify(frag)}]]){const h=g.createShader(k);g.shaderSource(h,s);g.compileShader(h);g.attachShader(pr,h)}
 g.linkProgram(pr);await say('stage','linking');while(w&&!g.getProgramParameter(pr,w.COMPLETION_STATUS_KHR))await sleep(20);
 if(!g.getProgramParameter(pr,g.LINK_STATUS))return say('done','LINK FAILED '+g.getProgramInfoLog(pr));
 await say('build ms',now()-t);g.useProgram(pr);

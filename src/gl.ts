@@ -34,6 +34,17 @@ const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 const frame = () => new Promise<number>((r) => requestAnimationFrame(r));
 const settled = new Promise<void>((r) => { const go = () => setTimeout(r, 200); document.readyState === 'complete' ? go() : addEventListener('load', go); });
 let queue: Promise<unknown> = settled; // one at a time, and not until the page itself has loaded
+/** For 3D with its own setup: waits its turn, and leaves the same note in case it takes the browser down. */
+export const careful = <T>(fn: () => Promise<T>): Promise<T> => {
+  const turn = queue.then(async () => { if (burned()) throw new Error('3D is off after a crash'); risky(); try { return await fn(); } finally { safe(); } });
+  queue = turn.catch(() => {}); return turn;
+};
+/** Waits for a shader without holding up the page. Asking for the result too early freezes everything until it's done. */
+export const linked = async (g: WebGLRenderingContext, pr: WebGLProgram) => {
+  const wait = g.getExtension('KHR_parallel_shader_compile');
+  for (let i = 0; wait && !g.isContextLost() && !g.getProgramParameter(pr, wait.COMPLETION_STATUS_KHR); i++) { if (i > 600) return false; await sleep(100); }
+  return !!g.getProgramParameter(pr, g.LINK_STATUS);
+};
 
 export type Scene = { draw: (...values: number[]) => void; loop: (fn: (ms: number, gap: number) => void) => void };
 type Options = {
@@ -68,13 +79,11 @@ export function scene({ watch, canvas, frag, names, maxPixels, sample, flat, liv
     const chip = String(g.getParameter(g.getExtension('WEBGL_debug_renderer_info')?.UNMASKED_RENDERER_WEBGL ?? g.RENDERER));
     if (/swiftshader|llvmpipe|softpipe|basic render|software/i.test(chip)) return false; // no graphics chip at all
     const pr = g.createProgram(); if (!pr) return false;
-    const wait = g.getExtension('KHR_parallel_shader_compile');
     for (const [type, src] of [[g.VERTEX_SHADER, 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'], [g.FRAGMENT_SHADER, frag]] as const) {
       const s = g.createShader(type)!; g.shaderSource(s, src); g.compileShader(s); g.attachShader(pr, s);
     }
     g.linkProgram(pr);
-    for (let i = 0; wait && !dead && !g.getProgramParameter(pr, wait.COMPLETION_STATUS_KHR); i++) { if (i > 600) return false; await sleep(100); }
-    if (dead || !g.getProgramParameter(pr, g.LINK_STATUS)) return false;
+    if (!(await linked(g, pr)) || dead) return false;
     g.useProgram(pr);
     g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer());
     g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW);

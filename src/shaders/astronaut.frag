@@ -76,7 +76,6 @@ vec2 map(vec3 p){
   leg(p,vec3(-.23,-.27,0.),vec3(-.36,-.83,.36),vec3(-.48,-1.4,.08),r);
  }else U(r,bd+.05,1.);
  return r;}
-vec3 nrm(vec3 p){vec2 e=vec2(.004,-.004);return normalize(e.xyy*map(p+e.xyy).x+e.yyx*map(p+e.yyx).x+e.yxy*map(p+e.yxy).x+e.xxx*map(p+e.xxx).x);}
 mat2 rot(float a){return mat2(cos(a),sin(a),-sin(a),cos(a));}
 vec3 env(vec3 d){
  vec3 c=mix(vec3(.02,.03,.1),vec3(.12,.24,.85),smoothstep(-.5,.1,d.y));
@@ -101,17 +100,30 @@ void main(){
  float b=dot(ro,rd),h=b*b-dot(ro,ro)+6.6;
  if(h<0.){gl_FragColor=vec4(0.);return;}
  float t=-b-sqrt(h),end=-b+sqrt(h),best=9.,bt=0.,hit=-1.,al=1.;
- for(int i=0;i<90;i++){vec2 m=map(ro+rd*t);float k=m.x/(t*px);
-  if(k<best){best=k;bt=t;}
-  if(m.x<t*px*.25){hit=t;break;}
-  t+=m.x*.85;if(t>end)break;}
- if(hit<0.){if(best>1.4){gl_FragColor=vec4(0.);return;}hit=bt;al=1.-smoothstep(.2,1.4,best);}
- vec3 p=ro+rd*hit;float m=map(p).y;vec3 n=nrm(p),v=-rd;
- vec3 K=normalize(vec3(-.55,.62,.56)),F=normalize(vec3(.85,.05,-.35));
+ // One loop that uses the model once, as in asteroid.frag. "job": 0 finding him, 1 what he's made of,
+ // 2-5 which way he faces, 6 the shadow, 7-8 the crevices
+ vec3 K=normalize(vec3(-.55,.62,.56)),F=normalize(vec3(.85,.05,-.35)),v=-rd,p=ro,n=vec3(0.),at;
  K.xy=rot(roll)*K.xy;K.xz=rot(yaw)*K.xz;F.xz=rot(yaw)*F.xz;
- float dif=max(dot(n,K),0.);
- float sh=1.,s=.04;for(int i=0;i<22;i++){float d=map(p+n*.012+K*s).x;sh=min(sh,9.*d/s);s+=clamp(d,.035,.22);if(sh<.02||s>2.2)break;}sh=clamp(sh,0.,1.);
- float ao=clamp(.35+.65*map(p+n*.12).x/.12,0.,1.)*clamp(.6+.4*map(p+n*.35).x/.35,0.,1.);
+ float m=1.,sh=1.,s=.04,ao=1.,job=0.,look=0.;
+ for(int i=0;i<119;i++){
+  vec3 e=job<2.5?vec3(1.,-1.,-1.):job<3.5?vec3(-1.,-1.,1.):job<4.5?vec3(-1.,1.,-1.):vec3(1.);
+  at=job<.5?ro+rd*t:job<1.5?p:job<5.5?p+e*.004:p+n*(job<6.5?.012:job<7.5?.12:.35)+(job<6.5?K*s:vec3(0.));
+  vec2 a=map(at);float d=a.x;
+  if(job<.5){
+   float k=d/(t*px);if(k<best){best=k;bt=t;}
+   if(d<t*px*.25)hit=t;else t+=d*.85;
+   look+=1.;
+   if(hit>=0.||t>end||look>89.5){
+    if(hit<0.){if(best>1.4)break;hit=bt;al=1.-smoothstep(.2,1.4,best);}
+    p=ro+rd*hit;job=1.;}
+  }else if(job<1.5){m=a.y;job=2.;}
+  else if(job<5.5){n+=e*d;job+=1.;if(job>5.5){n=normalize(n);look=0.;}}
+  else if(job<6.5){sh=min(sh,9.*d/s);s+=clamp(d,.035,.22);look+=1.;if(sh<.02||s>2.2||look>21.5)job=7.;}
+  else if(job<7.5){ao=clamp(.35+.65*d/.12,0.,1.);job=8.;}
+  else{ao*=clamp(.6+.4*d/.35,0.,1.);break;}
+ }
+ if(hit<0.){gl_FragColor=vec4(0.);return;}
+ sh=clamp(sh,0.,1.);float dif=max(dot(n,K),0.);
  vec3 wn=n;wn.xz=rot(-yaw)*wn.xz;
  vec3 wr=reflect(rd,n);wr.xz=rot(-yaw)*wr.xz;wr.xy=rot(-roll)*wr.xy;
  float fr=pow(1.-max(dot(n,v),0.),3.5);

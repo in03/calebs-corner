@@ -2,25 +2,26 @@
 import shape from './shaders/shape.glsl?raw';
 import vert from './shaders/visor.vert?raw';
 import frag from './shaders/visor.frag?raw';
+import { linked } from './gl';
 import sky from './shaders/sky.frag?raw';
 export const W = 933, H = 994;
 
-function program(g: WebGLRenderingContext, frag: string, vert = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}') {
+async function program(g: WebGLRenderingContext, frag: string, vert = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}') {
   const pr = g.createProgram(); if (!pr) return null;
   g.bindAttribLocation(pr, 0, 'p');
   for (const [type, src] of [[g.VERTEX_SHADER, vert], [g.FRAGMENT_SHADER, frag]] as const) {
     const s = g.createShader(type)!; g.shaderSource(s, src); g.compileShader(s); g.attachShader(pr, s); g.deleteShader(s);
   }
   g.linkProgram(pr);
-  if (!g.getProgramParameter(pr, g.LINK_STATUS)) return null;
+  if (!(await linked(g, pr))) return null;
   g.useProgram(pr);
   return pr;
 }
 
 // Paints the sky onto the six sides of a box, once. After that the reflection is a single lookup.
 const SIDES = [[0, 0, -1, 0, -1, 0, 1, 0, 0], [0, 0, 1, 0, -1, 0, -1, 0, 0], [1, 0, 0, 0, 0, 1, 0, 1, 0], [1, 0, 0, 0, 0, -1, 0, -1, 0], [1, 0, 0, 0, -1, 0, 0, 0, 1], [-1, 0, 0, 0, -1, 0, 0, 0, -1]];
-function paintSky(g: WebGLRenderingContext, size = 512) {
-  const pr = program(g, sky); if (!pr) return false;
+async function paintSky(g: WebGLRenderingContext, size = 512) {
+  const pr = await program(g, sky); if (!pr) return false;
   const box = g.createTexture(), D = g.getUniformLocation(pr, 'D'), fb = g.createFramebuffer();
   g.activeTexture(g.TEXTURE2); g.bindTexture(g.TEXTURE_CUBE_MAP, box); g.bindFramebuffer(g.FRAMEBUFFER, fb);
   g.uniform1f(g.getUniformLocation(pr, 'Z'), size); g.viewport(0, 0, size, size);
@@ -34,13 +35,13 @@ function paintSky(g: WebGLRenderingContext, size = 512) {
   return true;
 }
 
-export function helmet(canvas: HTMLCanvasElement, shell: TexImageSource, hole: TexImageSource) {
+export async function helmet(canvas: HTMLCanvasElement, shell: TexImageSource, hole: TexImageSource) {
   const g = canvas.getContext('webgl', { premultipliedAlpha: true });
   if (!g) return null;
   g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW);
   g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0);
-  if (!paintSky(g)) return null;
-  const pr = program(g, shape + frag, shape + vert); if (!pr) return null;
+  if (!(await paintSky(g))) return null;
+  const pr = await program(g, shape + frag, shape + vert); if (!pr) return null;
   g.viewport(0, 0, canvas.width, canvas.height); g.uniform1i(g.getUniformLocation(pr, 'K'), 2);
   g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
   for (const [i, picture] of [shell, hole].entries()) {

@@ -31,7 +31,7 @@
 </style>
 <script>
   import { helmet, W, H } from '../helmet';
-  import { still, ease, burned } from '../gl';
+  import { still, ease, careful } from '../gl';
   const band = document.querySelector<HTMLElement>('.corner')!, me = band.querySelector<HTMLButtonElement>('.me')!, canvas = me.querySelector('canvas')!;
   const load = (src: string) => { const i = new Image(); i.src = src; return i.decode().then(() => i); };
 
@@ -46,12 +46,14 @@
 
   async function start() {
     const [shell, hole] = await Promise.all(['/media/helmet-shell.webp', '/media/helmet-window.png?2'].map(load));
-    let draw = burned() ? null : helmet(canvas, shell, hole)!, again = () => {};
+    const build = () => careful(() => helmet(canvas, shell, hole)).catch(() => null);
+    let draw = await build(), again = () => {};
     canvas.addEventListener('webglcontextlost', (e) => e.preventDefault()); // phones do this to pages in the background
-    canvas.addEventListener('webglcontextrestored', () => { draw = helmet(canvas, shell, hole) ?? draw; again(); });
+    canvas.addEventListener('webglcontextrestored', async () => { draw = (await build()) ?? draw; again(); });
     if (!draw) { // no WebGL: just say hello, with the visor tucked away
-      canvas.style.transform = 'none'; band.classList.add('in');
-      canvas.getContext('2d')?.drawImage(shell, 0, 0, W - 12, H); return;
+      const flat = canvas.cloneNode() as HTMLCanvasElement; canvas.replaceWith(flat); // a canvas that's been 3D can't go back to 2D
+      flat.style.transform = 'none'; band.classList.add('in');
+      flat.getContext('2d')?.drawImage(shell, 0, 0, W - 12, H); return;
     }
     if (still.matches) { let up = 1; canvas.style.transform = 'none'; band.classList.add('in'); again = () => draw!(up); again(); me.addEventListener('click', () => { up = 1 - up; again(); }); addEventListener('resize', () => again()); return; }
 

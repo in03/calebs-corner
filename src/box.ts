@@ -1,5 +1,5 @@
 // A very small renderer for the Clackbox model: flat shading, printed-part edges, straight-on projection.
-import { still, ease, burned } from './gl';
+import { still, ease, burned, careful, linked } from './gl';
 
 // colour (from the F1b viewer) and how far each part travels, in mm, when fully apart
 const PARTS: Record<string, [string, number]> = {
@@ -20,7 +20,9 @@ precision highp float;uniform vec4 K;uniform float L;varying vec3 v;
 void main(){if(L>.5){gl_FragColor=K;return;}vec3 n=normalize(cross(dFdx(v),dFdy(v)));if(n.z<0.)n=-n;
 float l=.4+.18*(n.y*.5+.5)+.56*max(dot(n,normalize(vec3(.35,.55,.75))),0.);gl_FragColor=vec4(K.rgb*l,1.);}`;
 
-export async function box(el: HTMLElement) {
+export const box = (el: HTMLElement) => { el.classList.add('flat'); return careful(() => { el.classList.remove('flat'); return build(el); }); }; // the still, until it's this one's turn
+
+async function build(el: HTMLElement) {
   if (burned()) throw new Error('not on this machine');
   const canvas = el.querySelector('canvas')!;
   const g = canvas.getContext('webgl', { premultipliedAlpha: true, antialias: true });
@@ -32,14 +34,14 @@ export async function box(el: HTMLElement) {
   // Phones take the graphics away from pages in the background. Show the picture until they're back, then start over
   const over = new AbortController(), { signal } = over; let raf = 0;
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); over.abort(); cancelAnimationFrame(raf); el.classList.add('flat'); }, { signal });
-  canvas.addEventListener('webglcontextrestored', () => { el.classList.remove('flat'); box(el).catch(() => el.classList.add('flat')); }, { once: true });
+  canvas.addEventListener('webglcontextrestored', () => { box(el).catch(() => el.classList.add('flat')); }, { once: true });
 
   const pr = g.createProgram()!;
   for (const [type, src] of [[g.VERTEX_SHADER, VERT], [g.FRAGMENT_SHADER, FRAG]] as const) {
     const s = g.createShader(type)!; g.shaderSource(s, src); g.compileShader(s); g.attachShader(pr, s);
   }
   g.linkProgram(pr);
-  if (!g.getProgramParameter(pr, g.LINK_STATUS)) throw new Error('no shader');
+  if (!(await linked(g, pr))) throw new Error('no shader');
   g.useProgram(pr);
   const at = g.getAttribLocation(pr, 'p'); g.enableVertexAttribArray(at);
   const [R, C, S, O, K, L] = ['R', 'C', 'S', 'O', 'K', 'L'].map((n) => g.getUniformLocation(pr, n));
