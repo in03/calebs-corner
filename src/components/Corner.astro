@@ -1,5 +1,5 @@
 ---
-// Caleb, in his corner. The helmet turns once as it's scrolled into view and eases into its usual pose, then the visor
+// Caleb, in his corner. The helmet starts side-on, turns to face you as it's scrolled into view and eases into its usual pose, then the visor
 // goes up. Scrolling back never unwinds it, but once it's off screen it's ready to do it all again. Drag the helmet sideways
 // and it shuts the visor and spins, always coming to rest the way it started. A tap opens or shuts the visor.
 ---
@@ -22,7 +22,8 @@
     shape-outside: polygon(100% 0, 48% 2%, 33% 7%, 27% 11.6%, 20% 20%, 14% 28%, 10.5% 35%, 10.5% 42%, 12% 47%, 9% 57%, 7% 65%, 7.5% 71%, 10% 75%, 14.5% 79%, 21% 83%, 29% 88%, 41% 92%, 59% 95.5%, 100% 95.5%); }
   .me.spins { cursor: grab; touch-action: pan-y pinch-zoom; }
   .me.held { cursor: grabbing; }
-  canvas { display: block; width: 100%; aspect-ratio: 933 / 994; }
+  canvas { display: block; width: 100%; aspect-ratio: 933 / 994; transition: opacity 0.25s; }
+  .soon canvas { opacity: 0; transition: none; }
   @media (max-width: 760px) {
     .corner { margin-top: 56px; padding-top: 24px; padding-bottom: 12px; }
     .m { display: inline; }
@@ -61,18 +62,21 @@
     const visor = mover(flick);
     const spin = spinner(); spin.reset();
     let raf = 0, wiggle = -1e9, timer = 0, then = false, due = 0, loading = true;
+    let away = true, seen = false, flat = false; // on screen properly yet? Going without the turn this time, because 3D didn't make it?
     // two quick goes, with the second eyebrow a moment behind the first
     const brow = (t: number) => { const s = (t - wiggle) / 860; return s <= 0 || s >= 1 ? 0 : Math.pow(Math.sin(Math.PI * 2 * s), 2); };
     const frame = () => {
-      const t = performance.now(), entering = spin.entering();
-      if (entering && due && !hat!.canTurn() && (!loading || t > due)) spin.home(); // no 3D, or it's taking too long: skip the turn
-      const shut = !visor.to() && t >= visor.end(), yaw = spin.step(t, shut && (hat!.canTurn() || !entering)); // it only turns once the visor's down
-      const turned = yaw && hat!.canTurn(), off = Math.abs(yaw - Math.PI * 2 * Math.round(yaw / (Math.PI * 2)));
+      const t = performance.now(), entering = spin.entering(), can = hat!.canTurn();
+      if (entering && !away && !can && (!loading || t > due)) flat = true; // no 3D, or it's taking too long: just show the picture
+      if (entering && flat && seen) spin.home();
+      me.classList.toggle('soon', spin.entering() && !can && !flat); // it starts side-on, so there's nothing right to show until 3D is ready
+      const shut = !visor.to() && t >= visor.end(), yaw = spin.step(t, shut && (!spin.entering() || (can && !flat))); // it only turns once the visor's down
+      const turned = yaw && can && !(spin.entering() && flat), off = Math.abs(yaw - Math.PI * 2 * Math.round(yaw / (Math.PI * 2)));
       if (turned) { hat!.turn(yaw); if (off < 0.025) hat!.draw(0, 0, 0, 0, 1 - off / 0.025); } // the last sliver melts back into the picture
       else hat!.draw(visor.now(t), brow(t), brow(t - 70));
-      if (entering && !spin.entering()) { due = 0; lift(true, 150); }
+      if (entering && !spin.entering()) lift(true, 150);
       if (then && !spin.busy()) { then = false; lift(true); }
-      raf = (spin.busy() && (hat!.canTurn() || !spin.entering())) || due || t < Math.max(visor.end(), wiggle + 1000) ? requestAnimationFrame(frame) : 0;
+      raf = (spin.entering() ? !flat && (can ? spin.busy() : !away) : spin.busy()) || t < Math.max(visor.end(), wiggle + 1000) ? requestAnimationFrame(frame) : 0;
     };
     const wake = () => { if (!raf) raf = requestAnimationFrame(frame); };
     again = wake;
@@ -86,30 +90,30 @@
       }, ms);
     };
     const lift = (up: boolean, wait = 0, quick = 600) => { visor.go(up ? 1 : 0, performance.now(), up ? 950 : quick, wait); if (up) cheeky(wait + 1500); wake(); };
-    let away = true;
     const look = () => {
       const r = me.getBoundingClientRect(), t = performance.now();
       if (r.bottom < 0 || r.top > innerHeight) { // off screen: get ready to do it again
-        if (!away) { away = true; from = null; then = false; due = 0; me.classList.remove('held'); clearTimeout(timer); visor.go(0, t, 1); spin.reset(); wake(); }
+        if (!away) { away = true; from = null; then = seen = flat = false; me.classList.remove('held'); clearTimeout(timer); visor.go(0, t, 1); spin.reset(); wake(); }
         return;
       }
-      away = false; if (!spin.entering()) return;
+      if (away) { away = false; due = t + 2500; } if (!spin.entering()) return;
       // Turns from when its top peeks in until it's comfortably on screen, or the page runs out. Coming from below, it goes once half of it shows
       const up = innerHeight - r.top, room = document.documentElement.scrollHeight - innerHeight - scrollY, end = Math.min(r.height + innerHeight * 0.18, up + room);
-      const p = r.top < 0 && up > r.height ? (r.bottom > r.height / 2 ? 1 : 0) : clamp((up - r.height * 0.1) / Math.max(1, end - 2 - r.height * 0.1));
-      spin.lead(p); if (p >= 1 && !due) due = t + 2500;
+      const p = r.top < 0 && up > r.height ? (r.bottom > r.height / 2 ? 1 : 0) : clamp((up - r.height * 0.25) / Math.max(1, end - 2 - r.height * 0.25));
+      spin.lead(p); if (p >= 1) seen = true;
       wake();
     };
 
     // Dragging sideways spins it. Up and down still scrolls the page
     let from: { x: number; y: number; id: number } | null = null, dragged = false;
+    const own = () => { if (flat && spin.entering()) spin.home(); }; // taking over from the picture
     const shutUp = () => { if (visor.to()) lift(false, 0, 260); wake(); };
     me.addEventListener('pointerdown', (e) => { dragged = false; if (e.button || !e.isPrimary || !hat!.canTurn()) return; from = { x: e.clientX, y: e.clientY, id: e.pointerId }; });
     me.addEventListener('pointermove', (e) => {
       if (!from || e.pointerId !== from.id) return;
       if (!dragged) {
         if (Math.abs(e.clientX - from.x) < 7) return;
-        dragged = true; then = false; due = 0; from.x = e.clientX; me.setPointerCapture(e.pointerId); me.classList.add('held'); spin.grab(); shutUp();
+        dragged = true; then = false; from.x = e.clientX; me.setPointerCapture(e.pointerId); me.classList.add('held'); own(); spin.grab(); shutUp();
       }
       spin.drag((e.clientX - from.x) / (me.clientWidth * 0.42), performance.now()); wake();
     });
@@ -117,9 +121,9 @@
     me.addEventListener('pointerup', drop); me.addEventListener('pointercancel', drop); me.addEventListener('dragstart', (e) => e.preventDefault());
     me.addEventListener('keydown', (e) => {
       const way = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!way || !hat!.canTurn()) return;
-      e.preventDefault(); then = false; due = 0; shutUp(); spin.flick(way);
+      e.preventDefault(); then = false; own(); shutUp(); spin.flick(way);
     });
-    me.addEventListener('click', () => { if (dragged) { dragged = false; return; } if (spin.entering()) { spin.lead(1); due ||= performance.now() + 2500; wake(); } else if (spin.busy()) then = !then; else lift(!visor.to()); }); // tapped mid-spin: open up once it's stopped. Tapped on the way in: finish the turn
+    me.addEventListener('click', () => { if (dragged) { dragged = false; return; } if (spin.entering()) { spin.lead(1); seen = true; wake(); } else if (spin.busy()) then = !then; else lift(!visor.to()); }); // tapped mid-spin: open up once it's stopped. Tapped on the way in: finish the turn
     prepare = () => { loading = true; careful(() => hat!.ready()).catch(() => {}).then(() => { loading = false; me.classList.toggle('spins', hat!.canTurn()); wake(); }); };
     prepare();
     addEventListener('scroll', look, { passive: true }); addEventListener('resize', () => { look(); wake(); }); look(); wake();

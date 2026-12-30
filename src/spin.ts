@@ -1,6 +1,6 @@
 // The feel of spinning something by hand. It follows the finger, keeps going when it's let go, and always coasts to a
 // stop facing the way it started: letting go picks a whole number of turns to finish on, then slows down to land there.
-const TAU = Math.PI * 2;
+const TAU = Math.PI * 2, START = -1.8; // the first turn starts from its other side
 export function spinner() {
   let yaw = 0, goal = 0, base = 0, held = false, last = 0, speed = 0;
   let coast: { at: number; to: number; gap: number; push: number; rate: number } | null = null, waiting: { speed: number } | null = null;
@@ -17,10 +17,10 @@ export function spinner() {
     busy: () => held || !!coast || !!waiting || (!!intro && intro.goal - yaw > 0.0005),
     /** Still on its first turn? */
     entering: () => !!intro,
-    /** Back to one whole turn before home, ready to come round again. It looks just like home. */
-    reset() { yaw = goal = base = -TAU; speed = 0; held = false; coast = waiting = null; intro = { goal: -TAU, mid: -TAU }; },
+    /** Back to side-on, ready to come round again. */
+    reset() { yaw = goal = base = START; speed = 0; held = false; coast = waiting = null; intro = { goal: START, mid: START }; },
     /** How far round the first turn should be, 0 to 1. It only ever goes forwards. */
-    lead(p: number) { if (intro) intro.goal = Math.max(intro.goal, -TAU * Math.pow(1 - p, 1.6)); },
+    lead(p: number) { if (intro) intro.goal = Math.max(intro.goal, START * Math.pow(1 - p, 1.3)); },
     /** Skip whatever's left of the first turn. */
     home() { intro = null; yaw = goal = base = 0; },
     grab() { intro = null; held = true; coast = waiting = null; base = goal = yaw; trail = []; speed = 0; },
