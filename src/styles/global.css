@@ -85,6 +85,8 @@ main:has(.corner)+footer.site{margin-top:0}
 .prose>*:first-child{margin-top:0}.prose>h1:first-child{display:none}.prose>h1:first-child+*{margin-top:0}
 .prose h2{font-size:31px;margin:1.9em 0 .6em}.prose h3{font-size:23px;margin:1.6em 0 .5em}
 .prose img,.prose video{border-radius:12px;display:block;margin-inline:auto}
+.prose img.photo{width:100%;height:auto;margin-block:1.5em}
+.prose img.photo.tall{width:auto;max-width:100%;max-height:80vh}
 .prose iframe{border:0;max-width:100%}
 .prose audio{width:100%}
 .prose :not(pre)>code{font:500 .86em var(--mono);background:var(--surface);border:1px solid var(--line);border-radius:5px;padding:1px 5px;overflow-wrap:anywhere}
