@@ -6,7 +6,7 @@ My little corner of the internet, at [calebtrevatt.com](https://calebtrevatt.com
 
 - **Radio chatter** (short notes): add a text file to `src/content/notes`, named after the date and time, like `2026-12-26-091500.md`. Just write in it. Hashtags on the end, like `#showerthoughts`, become its tags. Markdown works, at any length.
 - **Long transmissions** (posts): the same thing, but start it with `# A title` and it gets its own page. For one with pictures, add a folder with an `index.md` to `src/content/posts` instead
-- **Tags** on a post go at the top of the file: `tags: [music, ai]`. Colours are picked for you
+- **Tags** on a post go at the top of the file: `tags: [music, ai]`. Colours are picked for you, and a tag gets a filter button once it's been used twice
 - **Things** (projects): `src/content/projects`
 
 Anything pushed to `master` goes live.

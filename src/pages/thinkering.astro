@@ -9,6 +9,7 @@ const count = new Map<string, number>();
 for (const e of log) for (const t of e.tags) count.set(t, (count.get(t) ?? 0) + 1);
 const hue = hues(log), SHOW = 10; // the rest sit behind a button
 const tags = [...count].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+const regulars = tags.filter(([, n]) => n > 1).length; // a tag earns its button the second time it's used. Until then, it only shows here while it's picked
 ---
 <Base title="Thinkering" description="Long transmissions, radio chatter and snippets, all in one place.">
   <div class="page-head"><h1>Thinkering</h1></div>
@@ -21,8 +22,8 @@ const tags = [...count].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
       <select name="sort" aria-label="Sort by"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="short">Shortest first</option></select>
     </div>
     {tags.length > 0 && <fieldset class="pick" aria-label="Tags">
-      {tags.map(([t, n], i) => <label class:list={['tag', { extra: i >= SHOW }]} style={`--h:${hue.get(t)}`}><input type="checkbox" name="tag" value={t} />#{t} <small>{n}</small></label>)}
-      {tags.length > SHOW && <button type="button" class="rest">{tags.length - SHOW} more</button>}
+      {tags.map(([t, n], i) => <label class:list={['tag', { extra: i >= SHOW && n > 1, once: n < 2 }]} style={`--h:${hue.get(t)}`}><input type="checkbox" name="tag" value={t} />#{t} <small>{n}</small></label>)}
+      {regulars > SHOW && <button type="button" class="rest">{regulars - SHOW} more</button>}
     </fieldset>}
   </form>
   <p class="meta tally"><span aria-live="polite">{log.length} posts and notes</span> <button type="button" class="clear" hidden>Clear filters</button></p>
@@ -42,7 +43,7 @@ const tags = [...count].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
   .pick input { position: absolute; opacity: 0; pointer-events: none; }
   .pick .tag:has(:checked) { background: oklch(var(--t-l) var(--t-c) var(--h)); color: var(--bg); }
   .pick .tag:has(:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
-  .pick:not(.open) .extra:not(:has(:checked)) { display: none; }
+  .pick:not(.open) .extra:not(:has(:checked)), .pick .once:not(:has(:checked)), .pick:not(:has(.tag:not(.once), :checked)) { display: none; }
   .open .rest { display: none; }
   .rest { min-height: 36px; padding: 0 6px; border: 0; background: none; color: var(--accent-ink); font: 600 14.5px var(--body); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
   .tally { display: flex; align-items: center; gap: 16px; min-height: 44px; margin: 6px 0; font-size: 13.5px; }
