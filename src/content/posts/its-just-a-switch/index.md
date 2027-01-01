@@ -1,6 +1,6 @@
 ---
 title: "It’s Just a Switch"
-description: "A Christmas present for Dad, and the hunt for a telegraph key."
+description: "Before you can push a button, it helps to own one."
 date: 2026-12-02
 kind: essay
 tags: [clackbox]
