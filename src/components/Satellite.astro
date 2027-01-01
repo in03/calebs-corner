@@ -31,7 +31,6 @@
   const quips = ['That fixed it.', "Percussive maintenance. It's a real thing.", 'Do you know what those cost?', 'Now it only gets Triple J.', quip.textContent!];
   let hits = 0, kick = (_: number) => {};
   sat.addEventListener('click', () => { quip.textContent = quips[hits++ % quips.length]; kick(5); });
-  band.addEventListener('change', () => kick(2.6)); // changing the filter gives it a nudge, like finding a station
   const src = '/media/stills/satellite.webp', pic = picture(canvas, src);
   scene({
     watch: band, canvas, frag, names: ['T', 'Y'], maxPixels: 320000, sample: [0.5, 0.5],

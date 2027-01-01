@@ -1,18 +1,16 @@
 ---
-import { getCollection, render } from 'astro:content';
+import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
 import Astronaut from '../components/Astronaut.astro';
 import Satellite from '../components/Satellite.astro';
 import Corner from '../components/Corner.astro';
 import Cover from '../components/Cover.astro';
-import Thumb, { has } from '../components/Thumb.astro';
-import { day, iso, noteInfo } from '../lib';
-import { getPosts, getNotes } from '../posts';
+import Entry from '../components/Entry.astro';
+import { getLog, KINDS } from '../log';
 const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
-const posts = await getPosts();
-const notes = await Promise.all((await getNotes()).map(async (n) => ({ ...n, data: { ...n.data, ...noteInfo(n) }, Content: (await render(n)).Content })));
-const log = [...posts, ...notes].sort((a, b) => +b.data.date - +a.data.date);
+const all = await getLog();
+const shelves = Object.entries(KINDS).map(([k, label]) => ({ k, label, all: all.filter((e) => e.kind === k) })).filter((s) => s.all.length);
 ---
 <Base>
   <Hero />
@@ -31,29 +29,21 @@ const log = [...posts, ...notes].sort((a, b) => +b.data.date - +a.data.date);
   </div>
 
   <Satellite>
-    <fieldset class="tabs" aria-label="Filter the thinkering">
-      {[['all', 'Everything'], ['essay', 'Long transmissions'], ['note', 'Radio chatter'], ['snippet', 'Snippets']].filter(([v]) => v === 'all' || log.some((e) => (e.collection === 'notes' ? 'note' : e.data.kind) === v)).map(([v, label]) => (
-        <label><input type="radio" name="f" id={`f-${v}`} checked={v === 'all'} />{label}</label>
-      ))}
-    </fieldset>
+    <a class="btn ghost" href="/thinkering">Search the lot</a>
   </Satellite>
-  <ul class="log">
-    {log.map((e) => e.collection === 'notes' ? (
-      <li class="note">
-        <span class="meta"><time datetime={iso(e.data.date)}>{day(e.data.date)}</time><br />{e.data.topic}</span>
-        <div><e.Content /></div>
-      </li>
-    ) : (
-      <li class={e.data.kind}>
-        <span class="meta"><time datetime={iso(e.data.date)}>{day(e.data.date)}</time><br />{e.data.kind === 'essay' ? 'Long transmission' : 'Snippet'}</span>
-        <div>
-          <h3><a href={`/writing/${e.id}`} style={`view-transition-name: title-${e.id}`}>{e.data.title}</a></h3>
-          {e.data.kind === 'essay' && e.data.description && <p>{e.data.description}</p>}
-          {has(e.id) && <a class="thumb" href={`/writing/${e.id}`} tabindex="-1" aria-hidden="true"><Thumb id={e.id} /></a>}
-        </div>
-      </li>
-    ))}
-  </ul>
+  {shelves.map((s) => (
+    <section class="shelf">
+      <div class="top"><h3>{s.label}</h3>{s.all.length > 3 && <a class="plain" href={`/thinkering?type=${s.k}`}>See all {s.all.length}<span class="sr"> {s.label.toLowerCase()}</span></a>}</div>
+      <ul class="grid">{s.all.slice(0, 3).map((e) => <Entry e={e} label={false} />)}</ul>
+    </section>
+  ))}
 
   <Corner />
 </Base>
+<style>
+  .shelf { margin-top: 44px; }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
+  .top h3 { font-size: 28px; }
+  .top .plain { flex: none; color: var(--accent-ink); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+</style>

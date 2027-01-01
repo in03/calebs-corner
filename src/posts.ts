@@ -1,5 +1,5 @@
 import { getCollection } from 'astro:content';
-import { noteInfo } from './lib';
+import { noteInfo, NO_TOPIC } from './lib';
 
 const TITLE = /^\s*# +(.+)/;
 const slug = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f'’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -14,7 +14,7 @@ export async function getPosts() {
     const title = n.body!.match(TITLE)![1].replace(/[*_`]/g, '').trim();
     return {
       id: slug(title) || n.id, collection: 'posts' as const, body: n.body!.replace(TITLE, ''), entry: n,
-      data: { title, description: n.data.description ?? '', date: noteInfo(n).date, updated: undefined, kind: 'essay' as const, cover: undefined },
+      data: { title, description: n.data.description ?? '', date: noteInfo(n).date, topics: noteInfo(n).topic === NO_TOPIC ? [] : [noteInfo(n).topic], updated: undefined, kind: 'essay' as const, cover: undefined },
     };
   });
   const all = [...posts, ...long].sort((a, b) => +b.data.date - +a.data.date), twice = all.find((p, i) => all.findIndex((q) => q.id === p.id) !== i);

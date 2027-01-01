@@ -48,7 +48,7 @@
       const now = `${Math.round(rate)}`; if (now !== shown) { shown = now; bpm.textContent = now; }
       const title = panic > 0.5 ? name : CALM_NAME; if (track.textContent !== title) track.textContent = title;
     };
-    if (still.matches) { const once = () => draw(CALM + 2.5, 0); once(); addEventListener('resize', once); return; }
+    if (still.matches) { const once = () => draw(CALM + 2.5, 0); new ResizeObserver(once).observe(canvas); return; /* also draws when a filter brings it back */ }
     let raf = 0, last = 0, t = 0;
     const frame = (ms: number) => { raf = requestAnimationFrame(frame); const gap = Math.min(ms - last, 100) / 1000; if (gap < 0.02) return; last = ms; t += gap; draw(t, gap); };
     new IntersectionObserver(([e]) => { cancelAnimationFrame(raf); if (e.isIntersecting) { last = performance.now(); raf = requestAnimationFrame(frame); } }, { threshold: 0.2 }).observe(el);

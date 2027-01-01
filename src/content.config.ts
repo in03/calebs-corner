@@ -4,7 +4,7 @@ import { z } from 'astro/zod';
 
 const posts = defineCollection({
   loader: glob({ pattern: '*/index.md', base: './src/content/posts', generateId: ({ entry }) => entry.split('/')[0] }),
-  schema: ({ image }) => z.object({ title: z.string(), description: z.string(), date: z.coerce.date(), updated: z.coerce.date().optional(), kind: z.enum(['essay', 'snippet']), cover: image().optional() }),
+  schema: ({ image }) => z.object({ title: z.string(), description: z.string(), date: z.coerce.date(), updated: z.coerce.date().optional(), kind: z.enum(['essay', 'snippet']), topics: z.array(z.string()).default([]), cover: image().optional() }),
 });
 const notes = defineCollection({
   loader: glob({ pattern: '*.md', base: './src/content/notes', generateId: ({ entry }) => entry.replace(/\.md$/, '') }),
