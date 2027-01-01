@@ -1,0 +1,8 @@
+---
+// Colour-coded tags. Each one opens everything else with the same tag.
+import { getLog } from '../log';
+import { hues } from '../tags';
+const { tags } = Astro.props;
+const hue = hues(await getLog());
+---
+{tags.length > 0 && <p class="tags">{tags.map((t: string) => <a class="tag" style={`--h:${hue.get(t)}`} href={`/thinkering?tag=${encodeURIComponent(t)}`} data-tag={t}>#{t}</a>)}</p>}

@@ -2,11 +2,13 @@
 import Base from '../layouts/Base.astro';
 import Entry from '../components/Entry.astro';
 import { getLog, KINDS } from '../log';
+import { hues } from '../tags';
 const log = await getLog();
 const kinds = Object.entries(KINDS).filter(([k]) => log.some((e) => e.kind === k));
 const count = new Map<string, number>();
-for (const e of log) for (const t of e.topics) count.set(t, (count.get(t) ?? 0) + 1);
-const topics = [...count].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+for (const e of log) for (const t of e.tags) count.set(t, (count.get(t) ?? 0) + 1);
+const hue = hues(log), SHOW = 10; // the rest sit behind a button
+const tags = [...count].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
 ---
 <Base title="Thinkering" description="Long transmissions, radio chatter and snippets, all in one place.">
   <div class="page-head"><h1>Thinkering</h1></div>
@@ -16,9 +18,12 @@ const topics = [...count].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])
     </fieldset>
     <div class="row">
       <input type="search" name="q" placeholder="Search" aria-label="Search the thinkering" autocomplete="off" />
-      {topics.length > 1 && <select name="topic" aria-label="Topic"><option value="">Any topic</option>{topics.map(([t, n]) => <option value={t}>{t} ({n})</option>)}</select>}
       <select name="sort" aria-label="Sort by"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="short">Shortest first</option></select>
     </div>
+    {tags.length > 0 && <fieldset class="pick" aria-label="Tags">
+      {tags.map(([t, n], i) => <label class:list={['tag', { extra: i >= SHOW }]} style={`--h:${hue.get(t)}`}><input type="checkbox" name="tag" value={t} />#{t} <small>{n}</small></label>)}
+      {tags.length > SHOW && <button type="button" class="rest">{tags.length - SHOW} more</button>}
+    </fieldset>}
   </form>
   <p class="meta tally"><span aria-live="polite">{log.length} posts and notes</span> <button type="button" class="clear" hidden>Clear filters</button></p>
   <ul class="grid">{log.map((e) => <Entry e={e} />)}</ul>
@@ -31,6 +36,15 @@ const topics = [...count].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])
   .row { display: flex; flex-wrap: wrap; gap: 10px; }
   .row input, .row select { height: 46px; min-width: 0; padding: 0 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); font: 500 16px var(--body); }
   .row input { flex: 1 1 260px; }
+  .pick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
+  .pick .tag { position: relative; gap: 6px; min-height: 36px; padding: 0 12px; font-size: 14.5px; user-select: none; }
+  .pick small { font: 500 12px var(--mono); }
+  .pick input { position: absolute; opacity: 0; pointer-events: none; }
+  .pick .tag:has(:checked) { background: oklch(var(--t-l) var(--t-c) var(--h)); color: var(--bg); }
+  .pick .tag:has(:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .pick:not(.open) .extra:not(:has(:checked)) { display: none; }
+  .open .rest { display: none; }
+  .rest { min-height: 36px; padding: 0 6px; border: 0; background: none; color: var(--accent-ink); font: 600 14.5px var(--body); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
   .tally { display: flex; align-items: center; gap: 16px; min-height: 44px; margin: 6px 0; font-size: 13.5px; }
   .clear { min-height: 44px; padding: 0; border: 0; background: none; color: var(--accent-ink); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
   .clear[hidden] { display: none; }
@@ -44,14 +58,17 @@ const topics = [...count].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])
   const form = document.querySelector<HTMLFormElement>('.find')!, grid = document.querySelector('.grid')!;
   const all = [...grid.children] as HTMLElement[], tally = document.querySelector('.tally span')!;
   const clear = document.querySelector<HTMLButtonElement>('.clear')!, more = document.querySelector<HTMLElement>('.more')!;
-  const base: Record<string, string> = { type: 'all', q: '', topic: '', sort: 'new' };
+  const base: Record<string, string> = { type: 'all', q: '', tag: '', sort: 'new' };
+  const ticks = [...form.querySelectorAll<HTMLInputElement>('[name=tag]')];
   let shown = STEP, asked = false;
   // packs the cards together, so a short note doesn't leave a hole beside a long one
   const pack = new ResizeObserver((list) => { for (const { target } of list) { const e = target as HTMLElement; if (!e.hidden) e.style.gridRowEnd = `span ${Math.ceil(e.offsetHeight) + 20}`; } });
   grid.classList.add('packed'); all.forEach((e) => pack.observe(e));
   const fill = () => { // the address is the state, so links and the back button work
     const url = new URLSearchParams(location.search);
+    const on = (url.get('tag') ?? '').toLowerCase().split(','); ticks.forEach((t) => { t.checked = on.includes(t.value); });
     for (const k in base) {
+      if (k === 'tag') continue;
       const el = form.elements.namedItem(k) as HTMLInputElement | RadioNodeList | null;
       if (!el) continue;
       el.value = url.get(k) ?? base[k];
@@ -59,14 +76,15 @@ const topics = [...count].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])
     }
   };
   const draw = () => {
-    const f = { ...base, ...Object.fromEntries(new FormData(form)) } as Record<string, string>;
+    const f = { ...base, ...Object.fromEntries(new FormData(form)), tag: ticks.filter((t) => t.checked).map((t) => t.value).join(',') } as Record<string, string>;
+    const tags = f.tag ? f.tag.split(',') : [];
     const words = f.q.toLowerCase().split(/\s+/).filter(Boolean);
-    const hits = all.filter(({ dataset: d }) => (f.type === 'all' || d.kind === f.type) && (!f.topic || d.topics!.split('|').includes(f.topic)) && words.every((w) => d.text!.includes(w)));
+    const hits = all.filter(({ dataset: d }) => (f.type === 'all' || d.kind === f.type) && (!tags.length || d.tags!.split(' ').some((t) => tags.includes(t))) && words.every((w) => d.text!.includes(w)));
     hits.sort(({ dataset: a }, { dataset: b }) => f.sort === 'old' ? +a.date! - +b.date! : f.sort === 'short' ? +a.words! - +b.words! : +b.date! - +a.date!);
     all.forEach((e) => { e.hidden = true; });
     hits.forEach((e, i) => { e.hidden = i >= shown; grid.append(e); });
     more.hidden = hits.length <= shown;
-    clear.hidden = f.type === 'all' && !f.q && !f.topic;
+    clear.hidden = f.type === 'all' && !f.q && !f.tag;
     tally.textContent = !hits.length ? 'Nothing matches that.' : clear.hidden ? `${hits.length} posts and notes` : `${hits.length} result${hits.length === 1 ? '' : 's'}`;
     const url = new URLSearchParams(); for (const k in base) if (f[k] !== base[k]) url.set(k, f[k]);
     const next = location.pathname + (url.size ? `?${url}` : ''); if (next !== location.pathname + location.search) history.replaceState(null, '', next);
@@ -80,6 +98,11 @@ const topics = [...count].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])
     } catch { asked = false; }
   };
   form.addEventListener('input', () => { shown = STEP; draw(); });
+  form.querySelector('.rest')?.addEventListener('click', () => { form.querySelector('.pick')!.classList.add('open'); ticks[10].focus(); });
+  grid.addEventListener('click', (e) => { // a tag on a card filters what's here, rather than loading the page again
+    const tag = (e.target as Element).closest<HTMLElement>('[data-tag]')?.dataset.tag; if (!tag || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault(); ticks.forEach((t) => { t.checked = t.value === tag; }); shown = STEP; draw(); form.scrollIntoView({ block: 'nearest' });
+  });
   form.addEventListener('submit', (e) => e.preventDefault());
   form.querySelector('[name=q]')!.addEventListener('focus', body);
   clear.addEventListener('click', () => { const sort = (form.elements.namedItem('sort') as HTMLSelectElement).value; history.replaceState(null, '', location.pathname); fill(); (form.elements.namedItem('sort') as HTMLSelectElement).value = sort; shown = STEP; draw(); });

@@ -118,6 +118,14 @@ main:has(.corner)+footer.site{margin-top:0}
 @media (max-width:340px){header.site .name span{display:none}}
 @media (prefers-reduced-motion:reduce){@view-transition{navigation:none}*{transition:none!important;scroll-behavior:auto!important}.progress{display:none}}
 
+/* Tags. --h is the hue, from src/tags.ts */
+.page-head .tags{margin-top:18px}
+.tags{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:6px;margin:0;pointer-events:none}
+.tag{--t-l:.44;--t-c:.13;--t-bg:.94;--t-bc:.035;pointer-events:auto;display:inline-flex;align-items:center;min-height:28px;max-width:100%;padding:0 10px;border:1px solid transparent;border-radius:8px;background:oklch(var(--t-bg) var(--t-bc) var(--h));color:oklch(var(--t-l) var(--t-c) var(--h));font:600 13.5px var(--body);text-decoration:none;overflow-wrap:anywhere;cursor:pointer}
+.tag:hover{color:oklch(var(--t-l) var(--t-c) var(--h));border-color:currentColor}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .tag{--t-l:.84;--t-c:.1;--t-bg:.3;--t-bc:.05}}
+:root[data-theme=dark] .tag{--t-l:.84;--t-c:.1;--t-bg:.3;--t-bc:.05}
+
 /* Code colours for SlangLang (src/slang.ts). The dark set is also for boxes that are dark in both themes */
 :root{--t-kw:#b23a06;--t-str:#1d7038;--t-num:#855600;--t-fn:#1a5cb4;--t-com:#636a74}
 :root[data-theme=dark],.playground pre:not(.shade),.slang{--t-kw:#ff9b73;--t-str:#8ddb9f;--t-num:#f2c66d;--t-fn:#7fb4ff;--t-com:#8f97a3}

@@ -4,9 +4,9 @@ My little corner of the internet, at [calebtrevatt.com](https://calebtrevatt.com
 
 ## Writing something
 
-- **Radio chatter** (short notes): add a text file to `src/content/notes`, named after the date and time, like `2026-12-26-091500.md`. Just write in it. The first hashtag becomes the topic. Markdown works, at any length.
+- **Radio chatter** (short notes): add a text file to `src/content/notes`, named after the date and time, like `2026-12-26-091500.md`. Just write in it. Hashtags on the end, like `#showerthoughts`, become its tags. Markdown works, at any length.
 - **Long transmissions** (posts): the same thing, but start it with `# A title` and it gets its own page. For one with pictures, add a folder with an `index.md` to `src/content/posts` instead
-- Posts can have topics, for the filter on the Thinkering page: `topics: [Music, AI]` at the top of the file. It shows up once there are two different ones
+- **Tags** on a post go at the top of the file: `tags: [music, ai]`. Colours are picked for you
 - **Things** (projects): `src/content/projects`
 
 Anything pushed to `master` goes live.

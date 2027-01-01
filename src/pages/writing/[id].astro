@@ -7,6 +7,7 @@ import TlpScene from '../../components/TlpScene.astro';
 import Comments from '../../components/Comments.astro';
 import StressSingle from '../../components/StressSingle.astro';
 import HexWords from '../../components/HexWords.astro';
+import Tags from '../../components/Tags.astro';
 import { day, iso } from '../../lib';
 import { getPosts } from '../../posts';
 
@@ -25,6 +26,7 @@ const minutes = Math.max(1, Math.round((post.body).split(/\s+/).length / 220));
       <span class="meta"><time datetime={iso(post.data.date)}>{day(post.data.date)}</time>{post.data.updated && <> · Rewritten <time datetime={iso(post.data.updated)}>{day(post.data.updated)}</time></>} · {minutes} min read</span>
       <h1><span style={`view-transition-name: title-${post.id}`}>{post.data.title}</span></h1>
       {post.data.description && <p class="lede">{post.data.description}</p>}
+      <Tags tags={post.data.tags} />
     </div>
     {post.id === 'stress-scapes' && <div class="hero-media cover"><StressCover /></div>}
     {post.id === 'to-do-list-protocol' && <TlpScene />}

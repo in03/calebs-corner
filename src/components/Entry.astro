@@ -1,16 +1,18 @@
 ---
 // One thing in the post grid: a card for writing, a speech bubble for radio chatter
 import Thumb, { has } from './Thumb.astro';
+import Tags from './Tags.astro';
 import { day, iso } from '../lib';
 const { e, label = true } = Astro.props;
 const name = { essay: 'Long transmission', note: 'Radio chatter', snippet: 'Snippet' }[e.kind as 'essay'];
 ---
-<li class:list={['entry', e.kind]} data-kind={e.kind} data-date={+e.date} data-words={e.words} data-topics={e.topics.join('|')} data-url={e.href} data-text={[e.title, e.description, e.text, ...e.topics].filter(Boolean).join(' ').toLowerCase()}>
+<li class:list={['entry', e.kind]} data-kind={e.kind} data-date={+e.date} data-words={e.words} data-tags={e.tags.join(' ')} data-url={e.href} data-text={[e.title, e.description, e.text, ...e.tags].filter(Boolean).join(' ').toLowerCase()}>
   {has(e.key) && <div class="pic"><Thumb id={e.key} /></div>}
   <div class="words">
     <span class="meta"><time datetime={iso(e.date)}>{day(e.date)}</time>{label && <> · {name}</>}</span>
     {e.title ? <h3>{e.href ? <a href={e.href}><span style={`view-transition-name: title-${e.key}`}>{e.title}</span></a> : e.title}</h3> : <div class="said">{e.Content ? <e.Content /> : <p>{e.text}</p>}</div>}
     {e.title && e.description && <p>{e.description}</p>}
+    <Tags tags={e.tags} />
   </div>
 </li>
 <style is:global>
@@ -25,7 +27,8 @@ const name = { essay: 'Long transmission', note: 'Radio chatter', snippet: 'Snip
   .entry h3 a { text-decoration: none; }
   .entry h3 a::after { content: ''; position: absolute; inset: 0; }
   .entry:has(h3 a):hover { border-color: var(--ink); }
-  .entry .words > p { margin: 0; color: var(--muted); font-size: 15.5px; }
+  .entry .words > p:not(.meta, .tags) { margin: 0; color: var(--muted); font-size: 15.5px; }
+  .entry .tags { margin-top: 4px; }
   .entry.snippet h3 { font-size: 19px; }
   /* in a shelf, a post without a picture stretches beside ones that have them, so the title does the filling */
   .shelf .entry.essay:not(:has(.pic)) .words { flex: 1; } .shelf .entry.essay:not(:has(.pic)) h3 { margin-top: auto; font-size: 31px; }
