@@ -3,7 +3,7 @@ title: "Unboxing Day"
 description: "Gift reception and learnings"
 date: 2026-12-25
 kind: essay
-tags: [clackbox, morse, pi]
+tags: [clackbox]
 ---
 <img class="photo" src="/media/unboxing-day/finished.webp" alt="The finished Clackbox: a white printed box with a telegraph key bolted to the lid" width="1200" height="901" loading="eager">
 

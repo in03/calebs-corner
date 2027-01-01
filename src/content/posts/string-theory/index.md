@@ -3,7 +3,7 @@ title: "String Theory"
 description: "The best way to push a button is to pull it."
 date: 2026-12-12
 kind: essay
-tags: [clackbox, morse, pi]
+tags: [clackbox]
 ---
 The new job at hand was to figure out how best to **push a button**. While it had been managing fine with Soviet fingers for years, determining how to actuate it while keeping the mechanism hidden was proving a challenge. But with a few weeks til Christmas, I bought a [solenoid](https://en.wikipedia.org/wiki/Solenoid) and felt pretty good about the time I’d have to iterate on the design.
 
