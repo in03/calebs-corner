@@ -1,7 +1,7 @@
 ---
 // Caleb, in his corner. The helmet starts side-on, turns to face you as it's scrolled into view and eases into its usual pose, then the visor
-// goes up. Scrolling back never unwinds it, but once it's off screen it's ready to do it all again. Drag the helmet sideways
-// and it shuts the visor and spins, always coming to rest the way it started. A tap opens or shuts the visor.
+// goes up. Scrolling back unwinds it, until the visor's been up. Then it stays put until it drops off the bottom of the
+// screen, and is ready to do it all again. Drag the helmet sideways and it shuts the visor and spins, always coming to rest the way it started. A tap opens or shuts the visor.
 ---
 <section class="corner" id="about">
   <button type="button" class="me" aria-label="Caleb in a space helmet. Open or close the visor, or spin it with the left and right arrow keys"><canvas width="933" height="994"></canvas></button>
@@ -62,7 +62,7 @@
     const visor = mover(flick);
     const spin = spinner(); spin.reset();
     let raf = 0, wiggle = -1e9, timer = 0, then = false, due = 0, loading = true;
-    let away = true, seen = false, flat = false; // on screen properly yet? Going without the turn this time, because 3D didn't make it?
+    let away = true, seen = false, flat = false, tapped = false; // on screen properly yet? Going without the turn this time, because 3D didn't make it? Tapped on the way in, so finish regardless?
     // two quick goes, with the second eyebrow a moment behind the first
     const brow = (t: number) => { const s = (t - wiggle) / 860; return s <= 0 || s >= 1 ? 0 : Math.pow(Math.sin(Math.PI * 2 * s), 2); };
     const frame = () => {
@@ -92,15 +92,16 @@
     const lift = (up: boolean, wait = 0, quick = 600) => { visor.go(up ? 1 : 0, performance.now(), up ? 950 : quick, wait); if (up) cheeky(wait + 1500); wake(); };
     const look = () => {
       const r = me.getBoundingClientRect(), t = performance.now();
-      if (r.bottom < 0 || r.top > innerHeight) { // off screen: get ready to do it again
-        if (!away) { away = true; from = null; then = seen = flat = false; me.classList.remove('held'); clearTimeout(timer); visor.go(0, t, 1); spin.reset(); wake(); }
+      if (r.bottom < 0) return; // off the top: leave it as it is
+      if (r.top > innerHeight) { // off the bottom: get ready to do it again
+        if (!away) { away = true; from = null; then = seen = flat = tapped = false; me.classList.remove('held'); clearTimeout(timer); visor.go(0, t, 1); spin.reset(); wake(); }
         return;
       }
       if (away) { away = false; due = t + 2500; } if (!spin.entering()) return;
-      // Turns from when its top peeks in until it's comfortably on screen, or the page runs out. Coming from below, it goes once half of it shows
+      // Turns from when its top peeks in until it's comfortably on screen, or the page runs out.
       const up = innerHeight - r.top, room = document.documentElement.scrollHeight - innerHeight - scrollY, end = Math.min(r.height + innerHeight * 0.18, up + room);
-      const p = r.top < 0 && up > r.height ? (r.bottom > r.height / 2 ? 1 : 0) : clamp((up - r.height * 0.25) / Math.max(1, end - 2 - r.height * 0.25));
-      spin.lead(p); if (p >= 1) seen = true;
+      const p = clamp((up - r.height * 0.25) / Math.max(1, end - 2 - r.height * 0.25));
+      if (!tapped) { spin.lead(p); seen = p >= 1; }
       wake();
     };
 
@@ -123,7 +124,7 @@
       const way = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!way || !hat!.canTurn()) return;
       e.preventDefault(); then = false; own(); shutUp(); spin.flick(way);
     });
-    me.addEventListener('click', () => { if (dragged) { dragged = false; return; } if (spin.entering()) { spin.lead(1); seen = true; wake(); } else if (spin.busy()) then = !then; else lift(!visor.to()); }); // tapped mid-spin: open up once it's stopped. Tapped on the way in: finish the turn
+    me.addEventListener('click', () => { if (dragged) { dragged = false; return; } if (spin.entering()) { spin.lead(1); seen = tapped = true; wake(); } else if (spin.busy()) then = !then; else lift(!visor.to()); }); // tapped mid-spin: open up once it's stopped. Tapped on the way in: finish the turn
     prepare = () => { loading = true; careful(() => hat!.ready()).catch(() => {}).then(() => { loading = false; me.classList.toggle('spins', hat!.canTurn()); wake(); }); };
     prepare();
     addEventListener('scroll', look, { passive: true }); addEventListener('resize', () => { look(); wake(); }); look(); wake();

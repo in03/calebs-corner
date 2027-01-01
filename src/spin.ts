@@ -14,13 +14,13 @@ export function spinner() {
     coast = { at: t, to, gap, push: v + rate * gap, rate };
   };
   return {
-    busy: () => held || !!coast || !!waiting || (!!intro && intro.goal - yaw > 0.0005),
+    busy: () => held || !!coast || !!waiting || (!!intro && Math.abs(intro.goal - yaw) > 0.0005),
     /** Still on its first turn? */
     entering: () => !!intro,
     /** Back to side-on, ready to come round again. */
     reset() { yaw = goal = base = START; speed = 0; held = false; coast = waiting = null; intro = { goal: START, mid: START }; },
-    /** How far round the first turn should be, 0 to 1. It only ever goes forwards. */
-    lead(p: number) { if (intro) intro.goal = Math.max(intro.goal, START * Math.pow(1 - p, 1.3)); },
+    /** How far round the first turn should be, 0 to 1. It can go back too, until it gets home. */
+    lead(p: number) { if (intro) intro.goal = START * Math.pow(1 - p, 1.3); },
     /** Skip whatever's left of the first turn. */
     home() { intro = null; yaw = goal = base = 0; },
     grab() { intro = null; held = true; coast = waiting = null; base = goal = yaw; trail = []; speed = 0; },
