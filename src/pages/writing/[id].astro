@@ -8,6 +8,7 @@ import Comments from '../../components/Comments.astro';
 import StressSingle from '../../components/StressSingle.astro';
 import HexWords from '../../components/HexWords.astro';
 import Tags from '../../components/Tags.astro';
+import Box3D from '../../components/Box3D.astro';
 import { day, iso } from '../../lib';
 import { getPosts } from '../../posts';
 
@@ -41,6 +42,7 @@ const minutes = Math.max(1, Math.round((post.body).split(/\s+/).length / 220));
       </aside>
       <div class="prose">
         <Content />
+        {post.body.includes('class="model"') && <Box3D />}
         {post.id === 'stress-scapes' && <StressSingle />}
         {post.id === 'fixing-ipv6-adoption' && <HexWords />}
         {post.data.kind === 'essay' && <Comments id={post.id} />}
