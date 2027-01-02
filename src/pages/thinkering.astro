@@ -30,7 +30,7 @@ const regulars = tags.filter(([, n]) => n > 1).length; // a tag earns its button
   <ul class="grid">{log.map((e) => <Entry e={e} />)}</ul>
   <p class="more" hidden><button type="button" class="btn ghost">Load more</button></p>
 </Base>
-<noscript><style>.find, .tally { display: none !important; }</style></noscript>
+<noscript><style>.find, .tally { display: none !important; } .entry:target { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent); }</style></noscript>
 <style>
   .page-head { padding-block: 32px 20px; }
   .find { display: grid; gap: 18px; }
@@ -61,7 +61,7 @@ const regulars = tags.filter(([, n]) => n > 1).length; // a tag earns its button
   const clear = document.querySelector<HTMLButtonElement>('.clear')!, more = document.querySelector<HTMLElement>('.more')!;
   const base: Record<string, string> = { type: 'all', q: '', tag: '', sort: 'new' };
   const ticks = [...form.querySelectorAll<HTMLInputElement>('[name=tag]')];
-  let shown = STEP, asked = false;
+  let shown = STEP, asked = false, lit: HTMLElement | undefined;
   // packs the cards together, so a short note doesn't leave a hole beside a long one
   const pack = new ResizeObserver((list) => { for (const { target } of list) { const e = target as HTMLElement; if (!e.hidden) e.style.gridRowEnd = `span ${Math.ceil(e.offsetHeight) + 20}`; } });
   grid.classList.add('packed'); all.forEach((e) => pack.observe(e));
@@ -82,13 +82,21 @@ const regulars = tags.filter(([, n]) => n > 1).length; // a tag earns its button
     const words = f.q.toLowerCase().split(/\s+/).filter(Boolean);
     const hits = all.filter(({ dataset: d }) => (f.type === 'all' || d.kind === f.type) && (!tags.length || d.tags!.split(' ').some((t) => tags.includes(t))) && words.every((w) => d.text!.includes(w)));
     hits.sort(({ dataset: a }, { dataset: b }) => f.sort === 'old' ? +a.date! - +b.date! : f.sort === 'short' ? +a.words! - +b.words! : +b.date! - +a.date!);
-    all.forEach((e) => { e.hidden = true; });
+    if (lit && !hits.includes(lit)) lit = undefined;
+    if (lit) shown = Math.max(shown, hits.indexOf(lit) + 1);
+    all.forEach((e) => { e.hidden = true; e.classList.toggle('lit', e === lit); });
     hits.forEach((e, i) => { e.hidden = i >= shown; grid.append(e); });
     more.hidden = hits.length <= shown;
     clear.hidden = f.type === 'all' && !f.q && !f.tag;
     tally.textContent = !hits.length ? 'Nothing matches that.' : clear.hidden ? `${hits.length} posts and notes` : `${hits.length} result${hits.length === 1 ? '' : 's'}`;
     const url = new URLSearchParams(); for (const k in base) if (f[k] !== base[k]) url.set(k, f[k]);
-    const next = location.pathname + (url.size ? `?${url}` : ''); if (next !== location.pathname + location.search) history.replaceState(null, '', next);
+    const next = location.pathname + (url.size ? `?${url}` : '') + (lit ? `#${lit.id}` : ''); if (next !== location.pathname + location.search + location.hash) history.replaceState(null, '', next);
+  };
+  const land = () => { // a link to one note shows it, however far down it is, and lights it up
+    const id = location.hash.slice(1), note = id && all.find((e) => e.id === id || e.id === decodeURIComponent(id)); if (!note) return;
+    lit = note; draw();
+    if (lit !== note) { history.replaceState(null, '', `${location.pathname}#${id}`); fill(); lit = note; draw(); } // the filters were hiding it
+    requestAnimationFrame(() => requestAnimationFrame(() => note.scrollIntoView())); // once the cards are packed
   };
   const body = async () => { // the full text of posts only loads once somebody wants to search it
     if (asked) return; asked = true;
@@ -108,5 +116,6 @@ const regulars = tags.filter(([, n]) => n > 1).length; // a tag earns its button
   form.querySelector('[name=q]')!.addEventListener('focus', body);
   clear.addEventListener('click', () => { const sort = (form.elements.namedItem('sort') as HTMLSelectElement).value; history.replaceState(null, '', location.pathname); fill(); (form.elements.namedItem('sort') as HTMLSelectElement).value = sort; shown = STEP; draw(); });
   more.querySelector('button')!.addEventListener('click', () => { const first = shown; shown += STEP; draw(); [...grid.children].filter((e) => !(e as HTMLElement).hidden)[first]?.querySelector('a')?.focus({ preventScroll: true }); });
-  fill(); draw(); if (new URLSearchParams(location.search).get('q')) body();
+  addEventListener('hashchange', land);
+  fill(); if (location.hash) land(); if (!lit) draw(); if (new URLSearchParams(location.search).get('q')) body();
 </script>

@@ -46,5 +46,5 @@
     if (e.key === 'Escape') { e.preventDefault(); dialog.close(); }
     if (e.key === 'Enter') list.querySelector<HTMLAnchorElement>('a.on')?.click();
   });
-  dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+  dialog.addEventListener('click', (e) => { if (e.target === dialog || (e.target as Element).closest('a')) dialog.close(); }); // a result can be further down this same page
 </script>

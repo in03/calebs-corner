@@ -1,5 +1,5 @@
 import { render } from 'astro:content';
-import { noteInfo } from './lib';
+import { noteInfo, noteUrl } from './lib';
 import { getPosts, getNotes } from './posts';
 
 export const KINDS = { essay: 'Long transmissions', note: 'Radio chatter', snippet: 'Snippets' } as const;
@@ -10,7 +10,7 @@ export async function getLog() {
   const posts = (await getPosts()).map((p) => ({ key: p.id, kind: p.data.kind as Kind, date: p.data.date, title: p.data.title as string | undefined, description: p.data.description, href: `/writing/${p.id}` as string | undefined, tags: p.data.tags, words: p.body.split(/\s+/).length, text: '', Content: undefined as any }));
   const notes = await Promise.all((await getNotes()).map(async (n) => {
     const { date, tags } = noteInfo(n);
-    return { key: n.id, kind: 'note' as Kind, date, title: undefined, description: '', href: undefined, tags, words: (n.body ?? '').split(/\s+/).length, text: n.body ?? '', Content: (await render(n)).Content as any };
+    return { key: n.id, kind: 'note' as Kind, date, title: undefined, description: '', href: noteUrl(n.id), tags, words: (n.body ?? '').split(/\s+/).length, text: n.body ?? '', Content: (await render(n)).Content as any };
   }));
   return [...posts, ...notes].sort((a, b) => +b.date - +a.date);
 }

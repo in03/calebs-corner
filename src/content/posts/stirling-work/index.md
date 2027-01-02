@@ -81,6 +81,6 @@ The only music box I have at the moment is from a biscuit tin and it plays “Si
 
 It’s very Wallace and Gromit: springs, pulleys and a flag-raising ceremony, for a problem that didn’t really need solving. I could just take a sip, but I love this overcomplicated Rube Goldberg aesthetic.
 
-If it goes well, I might come back to the harvester and try to run the whole thing off the engine. Low energy projects seem to be capturing my interest lately. (I’m still thinking about the [potato](/thinkering).)
+If it goes well, I might come back to the harvester and try to run the whole thing off the engine. Low energy projects seem to be capturing my interest lately. (I’m still thinking about the [potato](/thinkering#2027-01-01-131330).)
 
 For now, none of this exists outside of 3D vis and imaginings. The next practical step is right-sizing the battery for the nitinol. By my sums the wire wants about 50 milliamps for a second or so, which is close to all a little coin cell can give, so I need to find out if one can open the latch or if I need something bigger.

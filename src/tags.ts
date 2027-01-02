@@ -7,6 +7,9 @@ export const tidy = (tags: string[]) => [...new Set(tags.map((t) => t.trim().rep
 
 export const tagsIn = (body = '') => [...body.replace(/```[\s\S]*?```|`[^`]*`/g, ' ').matchAll(INLINE)].map((m) => m[1]);
 
+/** Text without the tags on the end. */
+export const bare = (text: string) => text.replace(LAST, '').trim();
+
 /** The same note, without the tags on the end. A note that is nothing but tags keeps them. */
 export function untag<T extends { rendered?: { html: string } }>(note: T): T {
   if (!note.rendered) return note;
