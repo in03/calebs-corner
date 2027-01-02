@@ -1,0 +1,65 @@
+---
+// A cutaway Stirling engine on a hot drink: air goes orange at the bottom, blue at the top, and round goes the wheel.
+// Plain SVG, so the markup is already the finished picture when nothing can move.
+import { pose, steam, dots, START, HUB, ROD } from '../stirling';
+const s = pose(START), spokes = [0, 60, 120, 180, 240, 300], wisps = [146, 180, 462, 500];
+---
+<div class="stirling" aria-hidden="true">
+  <svg viewBox="0 0 640 400" preserveAspectRatio="xMidYMax meet">
+    <g class="heat"><circle cx="320" cy="400" r="345" fill="#14505c" /><circle cx="320" cy="400" r="272" fill="#a63a3a" /><circle cx="320" cy="400" r="205" fill="#ff5b1f" /></g>
+    <g class="steam">{wisps.map((x) => <path data-x={x} d={steam(x, 0)} />)}</g>
+    <g class="ink">
+      <path d="M478 370h34a26 26 0 0 1 0 52h-44" fill="none" stroke="#14161a" stroke-width="24" /><path d="M478 370h34a26 26 0 0 1 0 52h-44" fill="none" stroke="#f7efe0" stroke-width="15" />
+      <path d="M150 354h340l-14 90H164z" fill="#f7efe0" /><path d="M150 354h340l-2.500 15h-335z" fill="#e2d3b8" />
+      <rect x="299" y="188" width="42" height="74" rx="3" fill="#bfe6ee" fill-opacity=".55" /><rect class="piston" x="303" y={s.piston} width="34" height="30" rx="3" fill="#5d6b73" />
+      {['edge', 'leg'].map((c) => <path class={c} d="M268 256C270 190 288 150 309 108M372 256C370 190 352 150 331 108M272 238C290 222 350 222 368 238" />)}
+      <rect x="204" y="270" width="232" height="74" fill="#0e2730" />
+    </g>
+    <g class="air">{dots.map((o, i) => <circle class:list={{ hot: s.air[i].hot }} r="4" cx={o.x} cy={s.air[i].y} />)}</g>
+    <g class="ink">
+      <rect class="disc" x="212" y={s.disc} width="216" height="22" rx="4" fill="#f7efe0" />
+      <path class="stem" d={`M320 ${s.end}V${s.disc}`} /><path class="stem in" d={`M320 ${s.end}V${s.disc}`} />
+      <rect x="196" y="260" width="248" height="14" rx="4" fill="#ffc53d" /><rect x="196" y="340" width="248" height="14" rx="4" fill="#ffc53d" />
+      <path d="M307 260l4-9h18l4 9z" fill="#ffc53d" />
+      <g class="wheel" transform={`rotate(${s.wheel} ${HUB})`}>
+        <circle cx={HUB[0]} cy={HUB[1]} r="82" fill="none" stroke="#14161a" stroke-width="25" /><circle cx={HUB[0]} cy={HUB[1]} r="82" fill="none" stroke="#ffc53d" stroke-width="18" />
+        {spokes.map((a) => <g transform={`rotate(${a} ${HUB})`}><path d="M336 104Q362 84 394 99" fill="none" stroke="#14161a" stroke-width="15" /><path d="M334 104Q362 84 396 100" fill="none" stroke="#ffc53d" stroke-width="8.500" /></g>)}
+        <circle cx={HUB[0]} cy={HUB[1]} r="27" fill="#ffc53d" /><circle cx={HUB[0]} cy={HUB[1]} r="4" fill="#14161a" stroke="none" /><circle cx="378" cy="46" r="6" fill="#1f9d57" stroke="none" />
+      </g>
+      <rect class="block" x="310" y={s.end - 9} width="20" height="24" rx="3" fill="#ffc53d" />
+      <g class="rod" transform={s.rod}><path d={`M-8 0a8 8 0 0 1 16 0L5 ${ROD}a5 5 0 0 1-10 0z`} fill="#dfe5e8" />{[24, 39, 54].map((y) => <circle cy={y} r="2.500" fill="#14161a" stroke="none" />)}<circle r="4" fill="#14161a" stroke="none" /><circle cy={ROD} r="2.500" fill="#14161a" stroke="none" /></g>
+    </g>
+  </svg>
+</div>
+<style>
+  .stirling { position: absolute; inset: 0; background: #0f3540; }
+  svg { display: block; width: 100%; height: 100%; }
+  .ink > * { stroke: #14161a; stroke-width: 3.5; stroke-linejoin: round; }
+  .ink > path[stroke-width='15'] { stroke: #f7efe0; stroke-width: 15; } .ink > path[stroke-width='24'] { stroke-width: 22; }
+  .wheel { stroke-width: 3.5; }
+  .rod { stroke-width: 3; }
+  .ink > .edge, .ink > .leg { fill: none; stroke-width: 17; stroke-linecap: round; } .ink > .leg { stroke: #d99a1c; stroke-width: 10; }
+  .ink > .stem { fill: none; stroke-width: 9; } .ink > .in { stroke: #dfe5e8; stroke-width: 4; }
+  .steam path { fill: none; stroke: #f7efe0; stroke-width: 9; stroke-linecap: round; opacity: .5; }
+  .air circle { fill: #6fd0ee; transition: fill .5s; } .air .hot { fill: #ff7a2f; }
+</style>
+<script>
+  import { still } from '../gl';
+  import { pose, steam, START, HUB } from '../stirling';
+  document.querySelectorAll<HTMLElement>('.stirling').forEach((el) => {
+    if (still.matches) return; // the markup already shows the finished picture
+    const $ = (s: string) => el.querySelector<SVGElement>(s)!, set = (e: Element, o: Record<string, string | number>) => { for (const k in o) e.setAttribute(k, `${o[k]}`); };
+    const wheel = $('.wheel'), disc = $('.disc'), stem = el.querySelectorAll('.stem'), piston = $('.piston'), rod = $('.rod'), block = $('.block');
+    const air = [...el.querySelectorAll('.air circle')], wisps = [...el.querySelectorAll<SVGElement>('.steam path')], at = pose(START).air.map((o) => o.y);
+    const draw = (t: number, gap: number) => {
+      const s = pose(START + t * 0.45), ease = 1 - Math.exp(-gap * 9);
+      set(wheel, { transform: `rotate(${s.wheel} ${HUB})` }); set(rod, { transform: s.rod }); set(block, { y: s.end - 9 });
+      stem.forEach((e) => set(e, { d: `M320 ${s.end}V${s.disc}` })); set(disc, { y: s.disc }); set(piston, { y: s.piston });
+      air.forEach((c, i) => { at[i] += (s.air[i].y - at[i]) * ease; set(c, { cy: at[i].toFixed(2) }); c.classList.toggle('hot', s.air[i].hot); });
+      wisps.forEach((w) => set(w, { d: steam(+w.dataset.x!, t) }));
+    };
+    let raf = 0, last = 0, t = 0;
+    const frame = (ms: number) => { raf = requestAnimationFrame(frame); const gap = Math.min(ms - last, 100) / 1000; last = ms; t += gap; draw(t, gap); };
+    new IntersectionObserver(([e]) => { cancelAnimationFrame(raf); if (e.isIntersecting) { last = performance.now(); raf = requestAnimationFrame(frame); } }, { threshold: 0.2 }).observe(el);
+  });
+</script>

@@ -1,13 +1,17 @@
 ---
 // The 3D models inside a post. Each is a picture that moves, and opens the real viewer (public/box) when tapped.
+// Tall models get class="model tall". One that only moves, with nothing to open, is a div.poster instead of a link.
+// Smooth ones use <video class="light"> and <video class="dark"> with a poster, in place of the pictures. They're smaller than a moving picture.
 // <div class="model"><a class="poster" href="/box/x.html?embed=1" data-title="…"><picture class="light">…<picture class="dark">…<span>Turn it in 3D</span></a></div>
 ---
 <style is:global>
   .model { margin: 1.5em 0; --scene: #e4e9eb }
   .model iframe, .model .poster { display: block; width: 100%; height: auto; aspect-ratio: 4/3; border: 0; border-radius: 10px; background: var(--scene) }
+  .model.tall { max-width: 560px; margin-inline: auto } .model.tall iframe, .model.tall .poster { aspect-ratio: 4/5 }
   .model .poster { position: relative; overflow: hidden; text-decoration: none }
   .model .poster picture { display: block; width: 100%; height: 100% }
   .model .poster img { display: block; width: 100%; height: 100%; object-fit: cover; margin: 0; border-radius: 0 }
+  .model .poster video { display: block; width: 100%; height: 100%; object-fit: cover; margin: 0; border-radius: 0 }
   .model .poster span { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); background: #000b; color: #fff; padding: 5px 14px; border-radius: 99px; font: 600 13px system-ui; white-space: nowrap }
   .model .poster .dark { display: none }
   @media (prefers-color-scheme: dark) {
@@ -20,10 +24,10 @@
   :root[data-theme=dark] .model .poster .dark { display: block }
 </style>
 <script>
-  import { burned } from '../gl';
+  import { burned, still } from '../gl';
   const gl = document.createElement('canvas').getContext('webgl');
   gl?.getExtension('WEBGL_lose_context')?.loseContext();
-  document.querySelectorAll<HTMLAnchorElement>('.model .poster').forEach((a) => {
+  document.querySelectorAll<HTMLAnchorElement>('.model a.poster').forEach((a) => {
     // No WebGL, or 3D switched off: a still, with nothing to tap
     if (!gl || burned()) {
       a.querySelectorAll('picture').forEach((p) => { p.querySelector('img')!.src = p.querySelector('source')!.srcset; });
@@ -35,7 +39,21 @@
       e.preventDefault();
       const f = document.createElement('iframe');
       f.src = a.getAttribute('href')!; f.title = a.dataset.title!; f.allow = 'fullscreen';
+      a.querySelectorAll('video').forEach((v) => v.pause());
       a.replaceWith(f);
     });
   });
+
+  // Clips play only while somebody can see them. Until then, or with reduced motion, there's the poster picture.
+  if (gl && !burned() && !still.matches) {
+    const seen = new IntersectionObserver((all) => all.forEach(({ target, isIntersecting }) => {
+      const v = target as HTMLVideoElement;
+      if (isIntersecting) v.play().catch(() => {}); // a phone saving power says no, and the picture stays
+      else v.pause();
+    }), { threshold: 0.25 });
+    document.querySelectorAll<HTMLVideoElement>('.model .poster video').forEach((v) => {
+      seen.observe(v);
+      if (!v.closest('a')) v.addEventListener('click', () => { if (v.paused) v.play().catch(() => {}); });
+    });
+  }
 </script>
